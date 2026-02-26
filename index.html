@@ -123,6 +123,11 @@ button {
   margin-top: 30px;
 }
 
+.hub-help-btn {
+  margin-top: 12px;
+  padding: 8px 14px;
+}
+
 .section-label {
   font-size: 0.76rem;
   letter-spacing: 0.16em;
@@ -871,6 +876,113 @@ button {
   display: none !important;
 }
 
+.guide-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(9, 9, 11, 0.86);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  z-index: 120;
+}
+
+.guide-card {
+  width: min(560px, 100%);
+  border: 1px solid var(--bg-3);
+  border-radius: 18px;
+  background: #111114;
+  padding: 16px;
+}
+
+.guide-title {
+  margin: 0 0 6px;
+}
+
+.guide-copy {
+  margin: 0 0 10px;
+  color: var(--text-2);
+}
+
+.guide-list {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--text-1);
+  display: grid;
+  gap: 8px;
+}
+
+.guide-feature {
+  margin-top: 12px;
+}
+
+.guide-feature h3 {
+  margin: 0 0 6px;
+  font-size: 0.95rem;
+}
+
+.guide-actions {
+  margin-top: 14px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.tour-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 130;
+}
+
+.tour-dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(9, 9, 11, 0.72);
+}
+
+.tour-cutout {
+  position: fixed;
+  border: 2px solid rgba(16, 185, 129, 0.95);
+  border-radius: 14px;
+  box-shadow: 0 0 0 9999px rgba(9, 9, 11, 0.65);
+  pointer-events: none;
+}
+
+.tour-panel {
+  position: fixed;
+  right: 12px;
+  left: 12px;
+  margin: 0 auto;
+  width: min(430px, calc(100vw - 24px));
+  border: 1px solid var(--bg-3);
+  border-radius: 14px;
+  background: #111114;
+  padding: 12px;
+}
+
+.tour-step {
+  margin: 0 0 4px;
+  color: var(--text-3);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 700;
+}
+
+.tour-title {
+  margin: 0 0 4px;
+}
+
+.tour-copy {
+  margin: 0;
+  color: var(--text-1);
+}
+
+.tour-actions {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+}
+
 .breath-wrap {
   display: grid;
   place-items: center;
@@ -1371,6 +1483,15 @@ button {
     font-size: 1.3rem;
   }
 
+  .guide-card {
+    padding: 14px;
+  }
+
+  .guide-list {
+    font-size: 0.9rem;
+    gap: 6px;
+  }
+
 }
 
   </style>
@@ -1706,6 +1827,7 @@ button {
             <div class="icon-chip">GH</div>
             <h1 class="title-lg">Game Hub</h1>
             <p class="subtitle">Classic games, quick stress relief, and reflection tools in one place.</p>
+            <button class="dark-btn hub-help-btn" id="hub-guide-btn">First-Time Guide</button>
           </header>
 
           <section class="hub-section">
@@ -1864,6 +1986,7 @@ button {
     const timerPaneEl = root.querySelector("#hub-pane-timer");
     const rankingPaneEl = root.querySelector("#hub-pane-ranking");
     const cards = root.querySelectorAll(".hub-card");
+    const guideButton = root.querySelector("#hub-guide-btn");
     let timerEntry = "";
 
     const applyTimer = (nextValue) => {
@@ -1947,6 +2070,136 @@ button {
           setScene(targetScene);
         }
       });
+    });
+
+    let guideModal = null;
+    let guideStep = 0;
+    const guideSteps = [
+      { selector: "#hub-timer-blanks", title: "Set Game Time", copy: "Tap this MM:SS area and enter MMSS (example: 0330)." },
+      { selector: "#hub-timer-tabs", title: "Switch Tabs", copy: "Timer tab sets duration. Ranking tab shows top scores and dates." },
+      { selector: ".hub-section:nth-of-type(1) .card-grid", title: "Games Area", copy: "Pick any game card here to launch it. All games use the timer you set." },
+      { selector: ".hub-section:nth-of-type(2)", title: "Destress Area", copy: "Quick calming tools are grouped in this section." },
+      { selector: ".hub-section:nth-of-type(3)", title: "Insights Area", copy: "Mood tracking and reflection diary are available here." },
+      { selector: ".hub-help-btn", title: "Guide Access", copy: "Use this button anytime to reopen the guided walkthrough." }
+    ];
+
+    const closeGuide = (markSeen = true) => {
+      if (guideModal) {
+        guideModal.remove();
+        guideModal = null;
+      }
+      window.removeEventListener("resize", refreshGuideHighlight);
+      window.removeEventListener("scroll", refreshGuideHighlight, true);
+      if (markSeen) {
+        DB.setSetting("guideSeen", true).catch((error) => {
+          console.error("Failed to persist guide setting", error);
+        });
+      }
+    };
+
+    const refreshGuideHighlight = () => {
+      if (!guideModal) {
+        return;
+      }
+      const step = guideSteps[guideStep];
+      const target = root.querySelector(step.selector);
+      if (!(target instanceof HTMLElement)) {
+        return;
+      }
+      target.scrollIntoView({ block: "center", behavior: "smooth" });
+      const rect = target.getBoundingClientRect();
+      const pad = 8;
+      const cutout = guideModal.querySelector(".tour-cutout");
+      const panel = guideModal.querySelector(".tour-panel");
+      const title = guideModal.querySelector(".tour-title");
+      const copy = guideModal.querySelector(".tour-copy");
+      const stepLabel = guideModal.querySelector(".tour-step");
+      const prevBtn = guideModal.querySelector("[data-tour='prev']");
+      const nextBtn = guideModal.querySelector("[data-tour='next']");
+
+      if (cutout instanceof HTMLElement) {
+        cutout.style.left = `${Math.max(8, rect.left - pad)}px`;
+        cutout.style.top = `${Math.max(8, rect.top - pad)}px`;
+        cutout.style.width = `${Math.max(40, rect.width + pad * 2)}px`;
+        cutout.style.height = `${Math.max(32, rect.height + pad * 2)}px`;
+      }
+
+      if (panel instanceof HTMLElement) {
+        const belowTop = rect.bottom + 14;
+        const preferredTop = belowTop + 170 < window.innerHeight ? belowTop : Math.max(12, rect.top - 170);
+        panel.style.top = `${preferredTop}px`;
+      }
+      if (title) title.textContent = step.title;
+      if (copy) copy.textContent = step.copy;
+      if (stepLabel) stepLabel.textContent = `Step ${guideStep + 1}/${guideSteps.length}`;
+      if (prevBtn instanceof HTMLButtonElement) prevBtn.disabled = guideStep === 0;
+      if (nextBtn instanceof HTMLButtonElement) nextBtn.textContent = guideStep === guideSteps.length - 1 ? "Done" : "Next";
+    };
+
+    const openGuide = () => {
+      closeGuide(false);
+      guideModal = document.createElement("div");
+      guideModal.className = "tour-overlay";
+      guideModal.innerHTML = `
+        <div class="tour-dim"></div>
+        <div class="tour-cutout"></div>
+        <div class="tour-panel">
+          <p class="tour-step">Step 1/${guideSteps.length}</p>
+          <h3 class="tour-title"></h3>
+          <p class="tour-copy"></p>
+          <div class="tour-actions">
+            <button class="dark-btn" data-tour="prev">Back</button>
+            <button class="soft-btn" data-tour="next">Next</button>
+            <button class="dark-btn" data-tour="close">Close</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(guideModal);
+      guideStep = 0;
+      refreshGuideHighlight();
+      window.addEventListener("resize", refreshGuideHighlight);
+      window.addEventListener("scroll", refreshGuideHighlight, true);
+    };
+
+    const onGuideClick = (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement) || !guideModal) {
+        return;
+      }
+      const button = target.closest("[data-tour]");
+      if (!button) {
+        return;
+      }
+      const action = button.getAttribute("data-tour");
+      if (action === "close") {
+        closeGuide();
+      } else if (action === "prev") {
+        guideStep = Math.max(0, guideStep - 1);
+        refreshGuideHighlight();
+      } else if (action === "next") {
+        if (guideStep >= guideSteps.length - 1) {
+          closeGuide();
+        } else {
+          guideStep += 1;
+          refreshGuideHighlight();
+        }
+      }
+    };
+
+    guideButton?.addEventListener("click", openGuide);
+    document.addEventListener("click", onGuideClick);
+    DB.getSetting("guideSeen", false)
+      .then((seen) => {
+        if (!seen && appState.scene === SCENES.HUB) {
+          openGuide();
+        }
+      })
+      .catch((error) => console.error("Failed to read guide setting", error));
+
+    registerCleanup(() => {
+      closeGuide();
+      guideButton?.removeEventListener("click", openGuide);
+      document.removeEventListener("click", onGuideClick);
     });
   }
 
