@@ -1,0 +1,3798 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Game Hub - IndexedDB Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+:root {
+  --bg-0: #09090b;
+  --bg-1: #111114;
+  --bg-2: #18181b;
+  --bg-3: #27272a;
+  --text-0: #f4f4f5;
+  --text-1: #d4d4d8;
+  --text-2: #a1a1aa;
+  --text-3: #71717a;
+  --emerald: #10b981;
+  --emerald-soft: rgba(16, 185, 129, 0.16);
+  --rose: #f43f5e;
+  --amber: #f59e0b;
+  --sky: #38bdf8;
+  --purple: #a78bfa;
+  --radius-xl: 20px;
+  --radius-lg: 14px;
+  --shadow-0: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background:
+    radial-gradient(circle at 0 0, #102017 0, transparent 36%),
+    radial-gradient(circle at 100% 100%, #1b162a 0, transparent 40%),
+    var(--bg-0);
+  color: var(--text-0);
+  font-family: "Space Grotesk", "Segoe UI", sans-serif;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.app-shell {
+  min-height: 100vh;
+}
+
+.screen {
+  min-height: 100vh;
+  padding: 24px 14px 34px;
+}
+
+.screen-inner {
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+.compact-inner {
+  width: 100%;
+  max-width: 460px;
+  margin: 0 auto;
+}
+
+.header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.title {
+  margin: 0;
+  letter-spacing: 0.02em;
+}
+
+.title-lg {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  line-height: 1;
+  margin: 0 0 10px;
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--text-2);
+}
+
+.icon-chip {
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  background: var(--emerald-soft);
+  display: grid;
+  place-items: center;
+  font-size: 1.8rem;
+  margin: 0 auto 16px;
+}
+
+.hub-layout {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 26px 10px 40px;
+}
+
+.hub-section {
+  margin-top: 30px;
+}
+
+.section-label {
+  font-size: 0.76rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin: 0 0 12px;
+  font-weight: 700;
+}
+
+.timer-card {
+  border: 1px solid var(--bg-3);
+  border-radius: var(--radius-xl);
+  background: rgba(17, 17, 20, 0.78);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.timer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+
+.timer-tabs {
+  display: inline-flex;
+  border: 1px solid var(--bg-3);
+  border-radius: 10px;
+  background: #0f0f12;
+  padding: 3px;
+}
+
+.timer-tab {
+  border-radius: 7px;
+  padding: 6px 10px;
+  font-size: 0.74rem;
+  color: var(--text-3);
+  font-weight: 700;
+}
+
+.timer-tab.active {
+  background: #26262b;
+  color: var(--text-0);
+}
+
+.timer-name {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-2);
+}
+
+.timer-value {
+  margin: 0;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 1.15rem;
+  color: var(--emerald);
+  font-weight: 700;
+}
+
+.timer-pane {
+  margin-top: 10px;
+}
+
+.timer-spinner-wrap {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.timer-step {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--bg-3);
+  background: #111114;
+  color: var(--text-1);
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.timer-spinner {
+  width: 100%;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--bg-3);
+  background: #0f0f12;
+  color: var(--text-0);
+  padding: 0 10px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 1rem;
+}
+
+.timer-hint {
+  margin: 6px 0 0;
+  color: var(--text-3);
+  font-size: 0.74rem;
+}
+
+.card-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.hub-card {
+  width: 100%;
+  border: 1px solid var(--bg-3);
+  border-radius: var(--radius-xl);
+  padding: 14px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  background: linear-gradient(160deg, rgba(17, 17, 20, 0.95), rgba(24, 24, 27, 0.8));
+  transition: transform 140ms ease, border-color 140ms ease, background 140ms ease;
+}
+
+.hub-card:hover {
+  transform: translateY(-1px);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.hub-card-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+.hub-card-icon.emerald {
+  background: rgba(16, 185, 129, 0.14);
+  color: #5eead4;
+}
+
+.hub-card-icon.purple {
+  background: rgba(147, 51, 234, 0.14);
+  color: #c4b5fd;
+}
+
+.hub-card-icon.blue {
+  background: rgba(59, 130, 246, 0.14);
+  color: #93c5fd;
+}
+
+.hub-card-icon.rose {
+  background: rgba(244, 63, 94, 0.14);
+  color: #fda4af;
+}
+
+.hub-card-title {
+  margin: 0 0 2px;
+  font-size: 1.08rem;
+}
+
+.hub-card-desc {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 0.85rem;
+}
+
+.hub-card-arrow {
+  color: var(--text-3);
+  font-size: 1.2rem;
+}
+
+.hub-footer {
+  margin-top: 34px;
+  padding-top: 14px;
+  border-top: 1px solid #18181b;
+  color: var(--text-3);
+  text-align: center;
+  font-size: 0.86rem;
+}
+
+.rank-panel {
+  border: 1px solid var(--bg-3);
+  border-radius: 16px;
+  background: rgba(17, 17, 20, 0.86);
+  overflow: hidden;
+}
+
+.rank-row {
+  display: grid;
+  grid-template-columns: 36px 1fr 70px 110px;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 12px;
+  border-bottom: 1px solid #202027;
+}
+
+.rank-panel.compact {
+  border-radius: 12px;
+}
+
+.rank-row.compact {
+  padding: 8px 10px;
+}
+
+.rank-row:last-child {
+  border-bottom: 0;
+}
+
+.rank-pos,
+.rank-score,
+.rank-date,
+.rank-game {
+  margin: 0;
+}
+
+.rank-pos {
+  color: var(--text-3);
+  font-weight: 700;
+}
+
+.rank-score {
+  text-align: right;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 700;
+}
+
+.rank-date {
+  text-align: right;
+  color: var(--text-3);
+  font-size: 0.74rem;
+}
+
+.chip-button {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  display: grid;
+  place-items: center;
+  color: var(--text-1);
+}
+
+.chip-button:hover {
+  border-color: var(--bg-3);
+  background: var(--bg-1);
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.stats-row.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.stats-row.memory-stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.stat-box {
+  border: 1px solid var(--bg-3);
+  border-radius: 16px;
+  background: rgba(17, 17, 20, 0.86);
+  padding: 10px 8px;
+  text-align: center;
+}
+
+.stat-label {
+  margin: 0 0 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  font-size: 0.64rem;
+  color: var(--text-3);
+  font-weight: 700;
+}
+
+.stat-value {
+  margin: 0;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.danger {
+  color: #fb7185;
+}
+
+.board-wrap {
+  position: relative;
+}
+
+.snake-board {
+  width: min(92vw, 430px);
+  height: min(92vw, 430px);
+  max-width: 430px;
+  max-height: 430px;
+  border: 4px solid var(--bg-3);
+  border-radius: 16px;
+  background:
+    linear-gradient(to right, transparent 95%, rgba(39, 39, 42, 0.45) 95%),
+    linear-gradient(to bottom, transparent 95%, rgba(39, 39, 42, 0.45) 95%),
+    #0f0f12;
+  background-size: calc(100% / 20) calc(100% / 20);
+  display: block;
+  box-shadow: var(--shadow-0);
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  border-radius: 16px;
+  background: rgba(9, 9, 11, 0.84);
+  backdrop-filter: blur(4px);
+}
+
+.overlay.hidden {
+  display: none;
+}
+
+.overlay-card {
+  text-align: center;
+  width: min(280px, 100%);
+}
+
+.overlay-title {
+  margin: 0;
+  font-size: 1.8rem;
+}
+
+.overlay-copy {
+  margin: 10px 0 18px;
+  color: var(--text-2);
+}
+
+.overlay-actions {
+  display: grid;
+  gap: 8px;
+}
+
+.primary-btn,
+.soft-btn,
+.dark-btn {
+  border-radius: 999px;
+  padding: 12px 16px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.primary-btn {
+  background: var(--emerald);
+  color: #07130f;
+}
+
+.primary-btn:hover {
+  filter: brightness(1.08);
+}
+
+.soft-btn {
+  background: #f4f4f5;
+  color: #09090b;
+}
+
+.soft-btn:hover {
+  filter: brightness(1.04);
+}
+
+.dark-btn {
+  background: #26262b;
+  color: #fff;
+}
+
+.dark-btn:hover {
+  background: #313138;
+}
+
+.controls-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.help-copy {
+  color: var(--text-3);
+  font-size: 0.82rem;
+}
+
+.pause-toggle {
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--bg-3);
+  background: var(--bg-1);
+  color: var(--text-1);
+  font-weight: 700;
+}
+
+.mobile-pad {
+  margin: 14px auto 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+}
+
+.mobile-pad .pad-row {
+  display: flex;
+  gap: 6px;
+}
+
+.pad-btn {
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
+  border: 1px solid var(--bg-3);
+  background: var(--bg-1);
+  color: var(--text-1);
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.match-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  position: relative;
+}
+
+.match-card {
+  aspect-ratio: 1 / 1;
+  perspective: 900px;
+}
+
+.match-card button {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+}
+
+.match-card-inner {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 260ms ease;
+}
+
+.match-card.flipped .match-card-inner {
+  transform: rotateY(180deg);
+}
+
+.match-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  border: 2px solid var(--bg-3);
+  backface-visibility: hidden;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  font-size: 0.85rem;
+}
+
+.match-front {
+  background: #111114;
+}
+
+.match-back {
+  transform: rotateY(180deg);
+  background: #1f1f23;
+}
+
+.match-card.matched .match-back {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.55);
+  color: #5eead4;
+}
+
+.status-copy {
+  margin-top: 14px;
+  text-align: center;
+  color: var(--text-2);
+  font-size: 0.9rem;
+}
+
+.rhythm-board {
+  position: relative;
+  width: min(94vw, 430px);
+  max-width: 430px;
+  aspect-ratio: 3 / 4;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  border: 4px solid var(--bg-3);
+  border-radius: 22px;
+  overflow: hidden;
+  background: #0f0f12;
+  box-shadow: var(--shadow-0);
+}
+
+.lane {
+  position: relative;
+  border-right: 1px solid var(--bg-3);
+}
+
+.lane:last-child {
+  border-right: 0;
+}
+
+.lane-hit {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 24%;
+  border-top: 1px solid rgba(16, 185, 129, 0.4);
+  background: rgba(16, 185, 129, 0.08);
+}
+
+.tile {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  height: 19%;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #34d399, #10b981);
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.35);
+  display: grid;
+  place-items: center;
+  color: #03301f;
+  font-weight: 700;
+}
+
+.note-help {
+  margin-top: 12px;
+  text-align: center;
+  color: var(--text-2);
+  font-size: 0.9rem;
+}
+
+.odd-board {
+  border: 4px solid var(--bg-3);
+  border-radius: 20px;
+  background: #0f0f12;
+  box-shadow: var(--shadow-0);
+  padding: 12px;
+}
+
+.odd-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-size, 3), minmax(0, 1fr));
+  gap: 8px;
+}
+
+.odd-cell {
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
+  border: 1px solid var(--bg-3);
+  background: linear-gradient(180deg, #1b1b20, #121218);
+  display: grid;
+  place-items: center;
+  font-size: clamp(1.1rem, 3.8vw, 1.8rem);
+  line-height: 1;
+  transition: transform 120ms ease, border-color 120ms ease;
+}
+
+.odd-cell:hover {
+  border-color: #3f3f46;
+  transform: translateY(-1px);
+}
+
+.memory-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-size, 5), minmax(0, 1fr));
+  gap: 8px;
+  border: 4px solid var(--bg-3);
+  border-radius: 18px;
+  padding: 10px;
+  background: #0f0f12;
+  box-shadow: var(--shadow-0);
+}
+
+.memory-cell {
+  aspect-ratio: 1 / 1;
+  border-radius: 10px;
+  border: 1px solid #2b2b33;
+  background: #17171d;
+  transition: transform 110ms ease, background 110ms ease, border-color 110ms ease;
+}
+
+.memory-cell:hover {
+  transform: translateY(-1px);
+  border-color: #3f3f46;
+}
+
+.memory-cell.lit {
+  background: #10b981;
+  border-color: #34d399;
+}
+
+.memory-cell.distract {
+  background: #2563eb;
+  border-color: #60a5fa;
+}
+
+.memory-cell.selected {
+  background: #2563eb;
+  border-color: #60a5fa;
+}
+
+.memory-cell.reveal {
+  box-shadow: inset 0 0 0 2px #34d399;
+}
+
+.memory-distraction {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  padding: 10px;
+  background: rgba(9, 9, 11, 0.38);
+  border-radius: 18px;
+  pointer-events: none;
+}
+
+.memory-distraction.hidden {
+  display: none;
+}
+
+.distract-cell {
+  border-radius: 8px;
+  opacity: 0.78;
+}
+
+.pong-canvas {
+  width: min(94vw, 380px);
+  max-width: 380px;
+  height: auto;
+  border: 4px solid var(--bg-3);
+  border-radius: 18px;
+  background: #0f0f12;
+  box-shadow: var(--shadow-0);
+  display: block;
+  margin: 0 auto;
+}
+
+.word-select {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--bg-3);
+  background: #0f0f12;
+  color: var(--text-1);
+  padding: 10px 12px;
+}
+
+.word-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.word-card {
+  margin-top: 12px;
+  border: 1px solid var(--bg-3);
+  border-radius: 14px;
+  background: #0f0f12;
+  padding: 14px;
+}
+
+.word-label {
+  margin: 0;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.word-value {
+  margin: 8px 0 6px;
+  font-size: clamp(1.6rem, 5vw, 2.2rem);
+}
+
+.word-mode {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 0.9rem;
+}
+
+.word-play-only {
+  margin-top: 8px;
+  border: 1px solid var(--bg-3);
+  border-radius: 16px;
+  background: #0f0f12;
+  min-height: 180px;
+  display: grid;
+  place-items: center;
+}
+
+.word-only {
+  margin: 0;
+  text-align: center;
+  font-size: clamp(2rem, 9vw, 3.6rem);
+  letter-spacing: 0.02em;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.breath-wrap {
+  display: grid;
+  place-items: center;
+  margin: 14px 0 20px;
+}
+
+.breath-box {
+  position: relative;
+  width: min(74vw, 270px);
+  height: min(74vw, 270px);
+}
+
+.breath-outline {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--bg-3);
+  border-radius: 26px;
+}
+
+.breath-circle {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 48%;
+  height: 48%;
+  border-radius: 50%;
+  border: 2px solid rgba(16, 185, 129, 0.9);
+  background: rgba(16, 185, 129, 0.16);
+  display: grid;
+  place-items: center;
+  color: #6ee7b7;
+  font-weight: 700;
+  transition: transform 120ms linear, opacity 120ms linear;
+}
+
+.breath-dot {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--emerald);
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.75);
+  transform: translate(-50%, -50%);
+}
+
+.breath-step {
+  text-align: center;
+}
+
+.breath-step h2 {
+  margin: 0;
+  color: #34d399;
+  font-size: clamp(2rem, 6vw, 3rem);
+}
+
+.breath-step p {
+  margin: 4px 0 0;
+  color: var(--text-2);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 1.1rem;
+}
+
+.breath-copy {
+  margin-top: 16px;
+  text-align: center;
+  color: var(--text-3);
+  font-size: 0.9rem;
+}
+
+.relax-video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--bg-3);
+  border-radius: 20px;
+  overflow: hidden;
+  background: #111114;
+  margin-bottom: 14px;
+}
+
+.relax-video iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.panel {
+  border: 1px solid var(--bg-3);
+  border-radius: 20px;
+  background: rgba(17, 17, 20, 0.86);
+  padding: 16px;
+}
+
+.panel p {
+  margin: 0;
+  color: var(--text-2);
+  line-height: 1.55;
+}
+
+.center-copy {
+  text-align: center;
+  color: var(--text-3);
+  font-size: 0.84rem;
+  margin-top: 12px;
+}
+
+.mood-card {
+  border: 1px solid var(--bg-3);
+  border-radius: 24px;
+  padding: 16px;
+  background: rgba(17, 17, 20, 0.9);
+}
+
+.mood-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.mood-title {
+  margin: 0;
+}
+
+.mood-sub {
+  margin: 2px 0 0;
+  color: var(--text-2);
+  font-size: 0.9rem;
+}
+
+.mood-tabs {
+  border: 1px solid var(--bg-3);
+  border-radius: 12px;
+  padding: 4px;
+  background: #101013;
+  display: inline-flex;
+}
+
+.mood-tab {
+  border-radius: 9px;
+  padding: 7px 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-3);
+}
+
+.mood-tab.active {
+  color: #fff;
+  background: #242428;
+}
+
+.mood-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mood-btn {
+  border: 2px solid var(--bg-3);
+  border-radius: 14px;
+  padding: 14px 10px;
+  background: #101013;
+  text-align: center;
+}
+
+.mood-btn strong {
+  display: block;
+  font-size: 1.5rem;
+}
+
+.mood-btn span {
+  color: var(--text-2);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+}
+
+.mood-btn.selected.m1 {
+  border-color: rgba(244, 63, 94, 0.6);
+  background: rgba(244, 63, 94, 0.16);
+}
+
+.mood-btn.selected.m2 {
+  border-color: rgba(245, 158, 11, 0.6);
+  background: rgba(245, 158, 11, 0.16);
+}
+
+.mood-btn.selected.m3 {
+  border-color: rgba(16, 185, 129, 0.6);
+  background: rgba(16, 185, 129, 0.16);
+}
+
+.mood-btn.selected.m4 {
+  border-color: rgba(236, 72, 153, 0.6);
+  background: rgba(236, 72, 153, 0.16);
+}
+
+.input-label {
+  display: block;
+  margin: 10px 0 6px;
+  color: var(--text-3);
+  letter-spacing: 0.12em;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.text-area {
+  width: 100%;
+  min-height: 94px;
+  border-radius: 14px;
+  border: 1px solid var(--bg-3);
+  background: #0f0f12;
+  color: var(--text-1);
+  padding: 10px;
+  resize: vertical;
+}
+
+.text-area:focus {
+  outline: 2px solid rgba(16, 185, 129, 0.42);
+  outline-offset: 1px;
+}
+
+.full-btn {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.empty-state {
+  border: 1px dashed var(--bg-3);
+  border-radius: 20px;
+  text-align: center;
+  color: var(--text-2);
+  padding: 24px 12px;
+}
+
+.mood-chart {
+  width: 100%;
+  border: 1px solid var(--bg-3);
+  border-radius: 16px;
+  background: #0f0f12;
+  padding: 10px;
+}
+
+.recent-list {
+  margin-top: 10px;
+  display: grid;
+  gap: 8px;
+  max-height: 220px;
+  overflow: auto;
+  padding-right: 4px;
+}
+
+.recent-item {
+  border: 1px solid var(--bg-3);
+  border-radius: 14px;
+  padding: 10px;
+  background: #101013;
+}
+
+.recent-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.recent-title {
+  margin: 0;
+}
+
+.recent-date {
+  color: var(--text-3);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.72rem;
+}
+
+.recent-note {
+  margin: 6px 0 0;
+  color: var(--text-2);
+  font-size: 0.86rem;
+}
+
+.diary-list {
+  display: grid;
+  gap: 12px;
+}
+
+.diary-card {
+  border: 1px solid var(--bg-3);
+  border-radius: 18px;
+  padding: 14px;
+  background: rgba(17, 17, 20, 0.9);
+}
+
+.diary-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.tag {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 4px 8px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.tag.snake {
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.16);
+}
+
+.tag.matching {
+  color: #c4b5fd;
+  background: rgba(167, 139, 250, 0.16);
+}
+
+.diary-date {
+  color: var(--text-3);
+  font-size: 0.76rem;
+}
+
+.diary-label {
+  margin: 0 0 4px;
+  color: var(--text-3);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  font-weight: 700;
+}
+
+.diary-copy {
+  margin: 0 0 10px;
+  color: var(--text-1);
+}
+
+.diary-bridge {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--bg-3);
+}
+
+.modal-root {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(9, 9, 11, 0.88);
+  z-index: 60;
+}
+
+.reflection-card {
+  width: min(520px, 100%);
+  border: 1px solid var(--bg-3);
+  border-radius: 24px;
+  background: #111114;
+  padding: 16px;
+  box-shadow: var(--shadow-0);
+}
+
+.reflection-head {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.reflection-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #1e1e23;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+}
+
+.reflection-step {
+  margin: 0 0 4px;
+  color: var(--text-3);
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 700;
+}
+
+.reflection-title {
+  margin: 0;
+}
+
+.reflection-desc {
+  margin: 10px 0;
+  color: var(--text-2);
+  line-height: 1.5;
+}
+
+.progress-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.progress-pips {
+  display: flex;
+  gap: 4px;
+}
+
+.progress-pip {
+  width: 10px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--bg-3);
+}
+
+.progress-pip.active {
+  width: 24px;
+  background: var(--emerald);
+}
+
+@media (min-width: 760px) {
+  .screen {
+    padding-top: 30px;
+  }
+
+  .mobile-pad {
+    display: none;
+  }
+}
+
+@media (max-width: 759px) {
+  .help-copy.desktop-only {
+    display: none;
+  }
+
+  .timer-head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .timer-tabs {
+    width: 100%;
+  }
+
+  .timer-tab {
+    flex: 1;
+  }
+
+  .rank-row,
+  .rank-row.compact {
+    grid-template-columns: 24px 1fr 52px 82px;
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .rank-date {
+    font-size: 0.66rem;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <main id="app" class="app-shell" aria-live="polite"></main>
+  <script>
+(() => {
+  "use strict";
+
+  const root = document.getElementById("app");
+  if (!root) {
+    return;
+  }
+
+  const SCENES = {
+    HUB: "hub",
+    SNAKE: "snake",
+    MATCHING: "matching",
+    MATCHING_TWO: "matching-two",
+    PONG_VERTICAL: "pong-vertical",
+    WORD_GENERATOR: "word-generator",
+    ODD_ONE_OUT: "odd-one-out",
+    BREATHING: "breathing",
+    RELAXATION: "relaxation",
+    MOOD: "mood",
+    DIARY: "diary"
+  };
+
+  const appState = {
+    scene: SCENES.HUB,
+    timerValue: 30,
+    snakeHighScore: 0,
+    snakeHighScoreDate: null,
+    memoryBest: 0,
+    memoryBestDate: null,
+    memoryTwoBest: 0,
+    memoryTwoBestDate: null,
+    pongBest: 0,
+    pongBestDate: null,
+    oddOneBest: 0
+    ,
+    oddOneBestDate: null
+  };
+
+  let sceneCleanupFns = [];
+  let renderVersion = 0;
+
+  function registerCleanup(fn) {
+    sceneCleanupFns.push(fn);
+  }
+
+  function cleanupScene() {
+    while (sceneCleanupFns.length > 0) {
+      const fn = sceneCleanupFns.pop();
+      try {
+        fn();
+      } catch (error) {
+        console.error("cleanup failed", error);
+      }
+    }
+  }
+
+  function setScene(scene) {
+    cleanupScene();
+    appState.scene = scene;
+    render();
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#39;");
+  }
+
+  function formatDuration(seconds) {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}m ${secs}s`;
+  }
+
+  function formatShortDate(isoString) {
+    return new Date(isoString).toLocaleDateString(undefined, {
+      month: "short",
+      day: "numeric"
+    });
+  }
+
+  function formatFullDate(isoString) {
+    return new Date(isoString).toLocaleString();
+  }
+
+  function shuffle(array) {
+    const clone = [...array];
+    for (let i = clone.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [clone[i], clone[j]] = [clone[j], clone[i]];
+    }
+    return clone;
+  }
+
+  function createId() {
+    return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  }
+
+  function formatRankDate(isoString) {
+    if (!isoString) {
+      return "-";
+    }
+    return new Date(isoString).toLocaleDateString(undefined, {
+      year: "numeric",
+      month: "short",
+      day: "numeric"
+    });
+  }
+
+  function updateBestStat(statKey, nextScore) {
+    const dateKey = `${statKey}Date`;
+    const current = Number(appState[statKey] || 0);
+    if (nextScore <= current) {
+      return false;
+    }
+    const timestamp = new Date().toISOString();
+    appState[statKey] = nextScore;
+    appState[dateKey] = timestamp;
+    DB.setStat(statKey, { score: nextScore, date: timestamp }).catch((error) => {
+      console.error("Failed to save stat", statKey, error);
+    });
+    return true;
+  }
+
+  function getRankingRows() {
+    return [
+      { label: "Snake", scoreKey: "snakeHighScore" },
+      { label: "Memory Match", scoreKey: "memoryBest" },
+      { label: "Memory Match II", scoreKey: "memoryTwoBest" },
+      { label: "Vertical Pong", scoreKey: "pongBest" },
+      { label: "Odd-One-Out", scoreKey: "oddOneBest" }
+    ]
+      .map((entry) => {
+        const score = Number(appState[entry.scoreKey] || 0);
+        const date = appState[`${entry.scoreKey}Date`] || null;
+        return { ...entry, score, date };
+      })
+      .sort((a, b) => {
+        if (b.score !== a.score) {
+          return b.score - a.score;
+        }
+        return new Date(b.date || 0) - new Date(a.date || 0);
+      });
+  }
+
+  const DB = (() => {
+    const DB_NAME = "game-hub-indexeddb";
+    const DB_VERSION = 1;
+    let dbPromise = null;
+
+    function requestToPromise(request) {
+      return new Promise((resolve, reject) => {
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    function transactionDone(transaction) {
+      return new Promise((resolve, reject) => {
+        transaction.oncomplete = () => resolve();
+        transaction.onabort = () => reject(transaction.error || new Error("Transaction aborted"));
+        transaction.onerror = () => reject(transaction.error || new Error("Transaction failed"));
+      });
+    }
+
+    function open() {
+      if (dbPromise) {
+        return dbPromise;
+      }
+
+      dbPromise = new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        request.onupgradeneeded = () => {
+          const db = request.result;
+          if (!db.objectStoreNames.contains("reflections")) {
+            const reflections = db.createObjectStore("reflections", {
+              keyPath: "id",
+              autoIncrement: true
+            });
+            reflections.createIndex("timestamp", "timestamp");
+          }
+
+          if (!db.objectStoreNames.contains("moods")) {
+            const moods = db.createObjectStore("moods", {
+              keyPath: "id",
+              autoIncrement: true
+            });
+            moods.createIndex("timestamp", "timestamp");
+          }
+
+          if (!db.objectStoreNames.contains("settings")) {
+            db.createObjectStore("settings", { keyPath: "key" });
+          }
+
+          if (!db.objectStoreNames.contains("stats")) {
+            db.createObjectStore("stats", { keyPath: "key" });
+          }
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+
+      return dbPromise;
+    }
+
+    async function getSetting(key, fallbackValue) {
+      const db = await open();
+      const tx = db.transaction("settings", "readonly");
+      const value = await requestToPromise(tx.objectStore("settings").get(key));
+      await transactionDone(tx);
+      return value ? value.value : fallbackValue;
+    }
+
+    async function setSetting(key, value) {
+      const db = await open();
+      const tx = db.transaction("settings", "readwrite");
+      tx.objectStore("settings").put({ key, value });
+      await transactionDone(tx);
+    }
+
+    async function getStat(key, fallbackValue) {
+      const db = await open();
+      const tx = db.transaction("stats", "readonly");
+      const value = await requestToPromise(tx.objectStore("stats").get(key));
+      await transactionDone(tx);
+      return value ? value.value : fallbackValue;
+    }
+
+    async function setStat(key, value) {
+      const db = await open();
+      const tx = db.transaction("stats", "readwrite");
+      tx.objectStore("stats").put({ key, value });
+      await transactionDone(tx);
+    }
+
+    async function addReflection(entry) {
+      const db = await open();
+      const tx = db.transaction("reflections", "readwrite");
+      tx.objectStore("reflections").add(entry);
+      await transactionDone(tx);
+    }
+
+    async function getReflections() {
+      const db = await open();
+      const tx = db.transaction("reflections", "readonly");
+      const all = await requestToPromise(tx.objectStore("reflections").getAll());
+      await transactionDone(tx);
+      return all.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+    }
+
+    async function addMood(entry) {
+      const db = await open();
+      const tx = db.transaction("moods", "readwrite");
+      tx.objectStore("moods").add(entry);
+      await transactionDone(tx);
+    }
+
+    async function getMoods() {
+      const db = await open();
+      const tx = db.transaction("moods", "readonly");
+      const all = await requestToPromise(tx.objectStore("moods").getAll());
+      await transactionDone(tx);
+      return all.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+    }
+
+    return {
+      getSetting,
+      setSetting,
+      getStat,
+      setStat,
+      addReflection,
+      getReflections,
+      addMood,
+      getMoods
+    };
+  })();
+
+  function render() {
+    renderVersion += 1;
+    switch (appState.scene) {
+      case SCENES.SNAKE:
+        renderSnakeScene();
+        break;
+      case SCENES.MATCHING:
+        renderMatchingScene();
+        break;
+      case SCENES.MATCHING_TWO:
+        renderMatchingTwoScene();
+        break;
+      case SCENES.PONG_VERTICAL:
+        renderPongVerticalScene();
+        break;
+      case SCENES.WORD_GENERATOR:
+        renderWordGeneratorScene();
+        break;
+      case SCENES.ODD_ONE_OUT:
+        renderOddOneOutScene();
+        break;
+      case SCENES.BREATHING:
+        renderBreathingScene();
+        break;
+      case SCENES.RELAXATION:
+        renderRelaxationScene();
+        break;
+      case SCENES.MOOD:
+        renderMoodScene(renderVersion);
+        break;
+      case SCENES.DIARY:
+        renderDiaryScene(renderVersion);
+        break;
+      case SCENES.HUB:
+      default:
+        renderHubScene();
+        break;
+    }
+  }
+
+  function renderHubScene() {
+    root.innerHTML = `
+      <section class="screen">
+        <div class="hub-layout">
+          <header style="text-align:center">
+            <div class="icon-chip">GH</div>
+            <h1 class="title-lg">Game Hub</h1>
+            <p class="subtitle">Classic games, quick stress relief, and reflection tools in one place.</p>
+          </header>
+
+          <section class="hub-section">
+            <p class="section-label">Games</p>
+            <div class="timer-card">
+              <div class="timer-head">
+                <p class="timer-name">Game Timer</p>
+                <div class="timer-tabs" id="hub-timer-tabs">
+                  <button class="timer-tab active" data-tab="timer">Timer</button>
+                  <button class="timer-tab" data-tab="ranking">Ranking</button>
+                </div>
+              </div>
+              <div class="timer-pane" id="hub-pane-timer">
+                <p class="timer-value" id="hub-timer-value">${formatDuration(appState.timerValue)}</p>
+                <div class="timer-spinner-wrap">
+                  <button class="timer-step" data-adjust="-10" aria-label="Decrease timer">-</button>
+                  <input
+                    id="hub-timer-number"
+                    class="timer-spinner"
+                    type="number"
+                    min="10"
+                    max="1800"
+                    step="10"
+                    value="${appState.timerValue}"
+                  >
+                  <button class="timer-step" data-adjust="10" aria-label="Increase timer">+</button>
+                </div>
+                <p class="timer-hint">Scroll or use +/- (10s steps).</p>
+              </div>
+              <div class="timer-pane hidden" id="hub-pane-ranking">
+                <div class="rank-panel compact">
+                  ${getRankingRows()
+                    .map(
+                      (row, index) => `
+                        <div class="rank-row compact">
+                          <p class="rank-pos">${index + 1}</p>
+                          <p class="rank-game">${row.label}</p>
+                          <p class="rank-score">${row.score}</p>
+                          <p class="rank-date">${formatRankDate(row.date)}</p>
+                        </div>
+                      `
+                    )
+                    .join("")}
+                </div>
+              </div>
+            </div>
+
+            <div class="card-grid">
+              <button class="hub-card" data-scene="${SCENES.MATCHING}">
+                <span class="hub-card-icon purple">OO</span>
+                <span>
+                  <p class="hub-card-title">Memory Match</p>
+                  <p class="hub-card-desc">Recall where the green tiles were shown.</p>
+                </span>
+                <span class="hub-card-arrow">></span>
+              </button>
+
+              <button class="hub-card" data-scene="${SCENES.MATCHING_TWO}">
+                <span class="hub-card-icon purple">M2</span>
+                <span>
+                  <p class="hub-card-title">Memory Match II</p>
+                  <p class="hub-card-desc">Same memory challenge, with distractions.</p>
+                </span>
+                <span class="hub-card-arrow">></span>
+              </button>
+
+              <button class="hub-card" data-scene="${SCENES.PONG_VERTICAL}">
+                <span class="hub-card-icon emerald">PG</span>
+                <span>
+                  <p class="hub-card-title">Vertical Pong</p>
+                  <p class="hub-card-desc">Top vs bottom paddles in a vertical rally.</p>
+                </span>
+                <span class="hub-card-arrow">></span>
+              </button>
+
+              <button class="hub-card" data-scene="${SCENES.WORD_GENERATOR}">
+                <span class="hub-card-icon blue">WG</span>
+                <span>
+                  <p class="hub-card-title">Random Word Generator</p>
+                  <p class="hub-card-desc">Category words for pictionary, charades, and guess-who play.</p>
+                </span>
+                <span class="hub-card-arrow">></span>
+              </button>
+
+              <button class="hub-card" data-scene="${SCENES.ODD_ONE_OUT}">
+                <span class="hub-card-icon purple">OO</span>
+                <span>
+                  <p class="hub-card-title">Odd-One-Out</p>
+                  <p class="hub-card-desc">Find the different emoji in the square grid.</p>
+                </span>
+                <span class="hub-card-arrow">></span>
+              </button>
+
+              <button class="hub-card" data-scene="${SCENES.SNAKE}">
+                <span class="hub-card-icon emerald">SN</span>
+                <span>
+                  <p class="hub-card-title">Snake Classic</p>
+                  <p class="hub-card-desc">Eat food, grow longer, avoid collisions.</p>
+                </span>
+                <span class="hub-card-arrow">></span>
+              </button>
+
+            </div>
+          </section>
+
+          <section class="hub-section">
+            <p class="section-label">Destress</p>
+            <div class="card-grid">
+              <button class="hub-card" data-scene="${SCENES.BREATHING}">
+                <span class="hub-card-icon blue">BR</span>
+                <span>
+                  <p class="hub-card-title">Box Breathing</p>
+                  <p class="hub-card-desc">Guided 4x4 breathing cycle.</p>
+                </span>
+                <span class="hub-card-arrow">></span>
+              </button>
+
+              <button class="hub-card" data-scene="${SCENES.RELAXATION}">
+                <span class="hub-card-icon rose">PMR</span>
+                <span>
+                  <p class="hub-card-title">Muscle Relaxation</p>
+                  <p class="hub-card-desc">Follow a guided PMR session video.</p>
+                </span>
+                <span class="hub-card-arrow">></span>
+              </button>
+            </div>
+          </section>
+
+          <section class="hub-section">
+            <p class="section-label">Insights</p>
+            <div class="card-grid">
+              <button class="hub-card" data-scene="${SCENES.DIARY}">
+                <span class="hub-card-icon blue">RF</span>
+                <span>
+                  <p class="hub-card-title">Reflection Diary</p>
+                  <p class="hub-card-desc">Review strategy reflections from games.</p>
+                </span>
+                <span class="hub-card-arrow">></span>
+              </button>
+
+              <button class="hub-card" data-scene="${SCENES.MOOD}">
+                <span class="hub-card-icon rose">MD</span>
+                <span>
+                  <p class="hub-card-title">Mood Tracker</p>
+                  <p class="hub-card-desc">Log mood entries and view trend lines.</p>
+                </span>
+                <span class="hub-card-arrow">></span>
+              </button>
+            </div>
+          </section>
+
+          <footer class="hub-footer">
+            <p style="margin:0">Practice, reset, and reflect. IndexedDB persistence enabled.</p>
+          </footer>
+        </div>
+      </section>
+    `;
+
+    const timerValueEl = root.querySelector("#hub-timer-value");
+    const timerNumberEl = root.querySelector("#hub-timer-number");
+    const timerTabsEl = root.querySelector("#hub-timer-tabs");
+    const timerPaneEl = root.querySelector("#hub-pane-timer");
+    const rankingPaneEl = root.querySelector("#hub-pane-ranking");
+    const timerCardEl = root.querySelector(".timer-card");
+    const cards = root.querySelectorAll(".hub-card");
+
+    const applyTimer = (nextValue) => {
+      const clamped = Math.max(10, Math.min(1800, Math.round(nextValue / 10) * 10));
+      appState.timerValue = clamped;
+      if (timerValueEl) {
+        timerValueEl.textContent = formatDuration(appState.timerValue);
+      }
+      if (timerNumberEl instanceof HTMLInputElement) {
+        timerNumberEl.value = String(appState.timerValue);
+      }
+      DB.setSetting("timerValue", appState.timerValue).catch((error) => {
+        console.error("Failed to save timer setting", error);
+      });
+    };
+
+    timerNumberEl?.addEventListener("change", (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLInputElement)) {
+        return;
+      }
+      applyTimer(Number(target.value || appState.timerValue));
+    });
+
+    timerNumberEl?.addEventListener("wheel", (event) => {
+      event.preventDefault();
+      const delta = event.deltaY < 0 ? 10 : -10;
+      applyTimer(appState.timerValue + delta);
+    });
+
+    timerCardEl?.addEventListener("click", (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) {
+        return;
+      }
+      const stepBtn = target.closest("[data-adjust]");
+      if (stepBtn) {
+        const delta = Number(stepBtn.getAttribute("data-adjust"));
+        if (!Number.isNaN(delta)) {
+          applyTimer(appState.timerValue + delta);
+        }
+      }
+    });
+
+    timerTabsEl?.addEventListener("click", (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) {
+        return;
+      }
+      const tab = target.closest(".timer-tab");
+      if (!tab) {
+        return;
+      }
+      const mode = tab.getAttribute("data-tab");
+      timerTabsEl.querySelectorAll(".timer-tab").forEach((el) => {
+        el.classList.toggle("active", el === tab);
+      });
+      const showTimer = mode !== "ranking";
+      timerPaneEl?.classList.toggle("hidden", !showTimer);
+      rankingPaneEl?.classList.toggle("hidden", showTimer);
+    });
+
+    cards.forEach((card) => {
+      card.addEventListener("click", () => {
+        const targetScene = card.getAttribute("data-scene");
+        if (targetScene) {
+          setScene(targetScene);
+        }
+      });
+    });
+  }
+
+  function renderSnakeScene() {
+    root.innerHTML = `
+      <section class="screen">
+        <div class="compact-inner">
+          <div class="header-row">
+            <button class="chip-button" id="snake-back" aria-label="Back to hub"><</button>
+            <h1 class="title">Snake</h1>
+            <div style="width:40px"></div>
+          </div>
+
+          <div class="stats-row">
+            <article class="stat-box">
+              <p class="stat-label">Score</p>
+              <p class="stat-value" id="snake-score">0</p>
+            </article>
+            <article class="stat-box">
+              <p class="stat-label">Time</p>
+              <p class="stat-value" id="snake-time">${appState.timerValue}s</p>
+            </article>
+            <article class="stat-box">
+              <p class="stat-label">Best</p>
+              <p class="stat-value" id="snake-best">${appState.snakeHighScore}</p>
+            </article>
+          </div>
+
+          <div class="board-wrap">
+            <canvas id="snake-board" class="snake-board" width="400" height="400" aria-label="Snake board"></canvas>
+            <div class="overlay" id="snake-overlay"></div>
+          </div>
+
+          <div class="mobile-pad" id="snake-mobile-pad">
+            <button class="pad-btn" data-dir="UP" aria-label="Move up">^</button>
+            <div class="pad-row">
+              <button class="pad-btn" data-dir="LEFT" aria-label="Move left"><</button>
+              <button class="pad-btn" data-dir="DOWN" aria-label="Move down">v</button>
+              <button class="pad-btn" data-dir="RIGHT" aria-label="Move right">></button>
+            </div>
+          </div>
+
+          <div class="controls-row">
+            <div class="help-copy desktop-only">
+              Arrow keys to move. Space toggles pause.
+            </div>
+            <button id="snake-pause-toggle" class="pause-toggle">Resume</button>
+          </div>
+        </div>
+      </section>
+    `;
+
+    const board = root.querySelector("#snake-board");
+    if (!(board instanceof HTMLCanvasElement)) {
+      return;
+    }
+    const ctx = board.getContext("2d");
+    if (!ctx) {
+      return;
+    }
+
+    const scoreEl = root.querySelector("#snake-score");
+    const timeEl = root.querySelector("#snake-time");
+    const bestEl = root.querySelector("#snake-best");
+    const overlayEl = root.querySelector("#snake-overlay");
+    const pauseToggleEl = root.querySelector("#snake-pause-toggle");
+    const backButton = root.querySelector("#snake-back");
+    const mobilePad = root.querySelector("#snake-mobile-pad");
+
+    const gridSize = 20;
+    const cellSize = board.width / gridSize;
+    let snake = [
+      { x: 10, y: 10 },
+      { x: 10, y: 11 },
+      { x: 10, y: 12 }
+    ];
+    let direction = "UP";
+    let pendingDirection = "UP";
+    let food = randomFood(snake, gridSize);
+    let score = 0;
+    let timeLeft = appState.timerValue;
+    let gameOver = false;
+    let paused = true;
+    let moveTimerId = null;
+    let countdownTimerId = null;
+
+    function isOpposite(a, b) {
+      return (
+        (a === "UP" && b === "DOWN") ||
+        (a === "DOWN" && b === "UP") ||
+        (a === "LEFT" && b === "RIGHT") ||
+        (a === "RIGHT" && b === "LEFT")
+      );
+    }
+
+    function setDirection(nextDirection) {
+      if (isOpposite(direction, nextDirection)) {
+        return;
+      }
+      pendingDirection = nextDirection;
+    }
+
+    function persistSnakeBest(nextBest) {
+      updateBestStat("snakeHighScore", nextBest);
+    }
+
+    function finishGame() {
+      gameOver = true;
+      paused = true;
+      if (score > appState.snakeHighScore) {
+        persistSnakeBest(score);
+      }
+      renderHud();
+      renderOverlay();
+    }
+
+    function resetGame() {
+      snake = [
+        { x: 10, y: 10 },
+        { x: 10, y: 11 },
+        { x: 10, y: 12 }
+      ];
+      direction = "UP";
+      pendingDirection = "UP";
+      food = randomFood(snake, gridSize);
+      score = 0;
+      timeLeft = appState.timerValue;
+      gameOver = false;
+      paused = true;
+      renderHud();
+      drawBoard();
+      renderOverlay();
+    }
+
+    function renderHud() {
+      if (scoreEl) {
+        scoreEl.textContent = String(score);
+      }
+      if (timeEl) {
+        timeEl.textContent = `${timeLeft}s`;
+        timeEl.classList.toggle("danger", timeLeft < 10);
+      }
+      if (bestEl) {
+        bestEl.textContent = String(appState.snakeHighScore);
+      }
+      if (pauseToggleEl) {
+        pauseToggleEl.textContent = gameOver ? "Paused" : paused ? "Resume" : "Pause";
+      }
+    }
+
+    function drawBoard() {
+      ctx.clearRect(0, 0, board.width, board.height);
+
+      snake.forEach((segment, index) => {
+        ctx.fillStyle = index === 0 ? "#34d399" : "#059669";
+        ctx.fillRect(
+          segment.x * cellSize + 1,
+          segment.y * cellSize + 1,
+          cellSize - 2,
+          cellSize - 2
+        );
+      });
+
+      ctx.fillStyle = "#fb7185";
+      const centerX = food.x * cellSize + cellSize / 2;
+      const centerY = food.y * cellSize + cellSize / 2;
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, cellSize * 0.35, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function stepSnake() {
+      if (paused || gameOver || timeLeft <= 0) {
+        return;
+      }
+
+      direction = pendingDirection;
+      const head = snake[0];
+      const nextHead = { x: head.x, y: head.y };
+
+      if (direction === "UP") {
+        nextHead.y -= 1;
+      } else if (direction === "DOWN") {
+        nextHead.y += 1;
+      } else if (direction === "LEFT") {
+        nextHead.x -= 1;
+      } else if (direction === "RIGHT") {
+        nextHead.x += 1;
+      }
+
+      const hitWall =
+        nextHead.x < 0 ||
+        nextHead.x >= gridSize ||
+        nextHead.y < 0 ||
+        nextHead.y >= gridSize;
+      const hitSelf = snake.some((segment) => segment.x === nextHead.x && segment.y === nextHead.y);
+
+      if (hitWall || hitSelf) {
+        finishGame();
+        return;
+      }
+
+      snake = [nextHead, ...snake];
+      if (nextHead.x === food.x && nextHead.y === food.y) {
+        score += 10;
+        food = randomFood(snake, gridSize);
+      } else {
+        snake.pop();
+      }
+
+      if (score > appState.snakeHighScore) {
+        persistSnakeBest(score);
+      }
+
+      renderHud();
+      drawBoard();
+    }
+
+    function renderOverlay() {
+      if (!overlayEl) {
+        return;
+      }
+
+      if (!paused && !gameOver) {
+        overlayEl.classList.add("hidden");
+        overlayEl.innerHTML = "";
+        return;
+      }
+
+      overlayEl.classList.remove("hidden");
+      if (gameOver) {
+        overlayEl.innerHTML = `
+          <div class="overlay-card">
+            <h2 class="overlay-title">Game Over</h2>
+            <p class="overlay-copy">Final score: ${score}</p>
+            <div class="overlay-actions">
+              <button class="soft-btn" data-action="main-menu">Main Menu</button>
+              <button class="dark-btn" data-action="reflect">Reflect</button>
+              <button class="primary-btn" data-action="retry">Try Again</button>
+            </div>
+          </div>
+        `;
+      } else {
+        overlayEl.innerHTML = `
+          <div class="overlay-card">
+            <h2 class="overlay-title">Paused</h2>
+            <p class="overlay-copy">Press resume to continue.</p>
+            <div class="overlay-actions">
+              <button class="primary-btn" data-action="resume">Resume</button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function togglePause() {
+      if (gameOver) {
+        return;
+      }
+      paused = !paused;
+      renderHud();
+      renderOverlay();
+    }
+
+    const onOverlayClick = (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) {
+        return;
+      }
+      const button = target.closest("button");
+      if (!button) {
+        return;
+      }
+      const action = button.getAttribute("data-action");
+      if (action === "resume") {
+        paused = false;
+        renderHud();
+        renderOverlay();
+      } else if (action === "retry") {
+        resetGame();
+      } else if (action === "main-menu") {
+        setScene(SCENES.MOOD);
+      } else if (action === "reflect") {
+        openReflectionModal("Snake", () => {
+          resetGame();
+        });
+      }
+    };
+
+    const onPadClick = (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) {
+        return;
+      }
+      const button = target.closest("button");
+      if (!button) {
+        return;
+      }
+      const nextDirection = button.getAttribute("data-dir");
+      if (!nextDirection) {
+        return;
+      }
+      setDirection(nextDirection);
+    };
+
+    const onKeyDown = (event) => {
+      if (event.key.startsWith("Arrow")) {
+        event.preventDefault();
+      }
+      if (event.key === "ArrowUp") {
+        setDirection("UP");
+      } else if (event.key === "ArrowDown") {
+        setDirection("DOWN");
+      } else if (event.key === "ArrowLeft") {
+        setDirection("LEFT");
+      } else if (event.key === "ArrowRight") {
+        setDirection("RIGHT");
+      } else if (event.key === " ") {
+        event.preventDefault();
+        togglePause();
+      }
+    };
+
+    backButton?.addEventListener("click", () => setScene(SCENES.HUB));
+    pauseToggleEl?.addEventListener("click", togglePause);
+    overlayEl?.addEventListener("click", onOverlayClick);
+    mobilePad?.addEventListener("click", onPadClick);
+    window.addEventListener("keydown", onKeyDown);
+
+    moveTimerId = window.setInterval(stepSnake, 150);
+    countdownTimerId = window.setInterval(() => {
+      if (paused || gameOver) {
+        return;
+      }
+      timeLeft -= 1;
+      if (timeLeft <= 0) {
+        timeLeft = 0;
+        finishGame();
+        return;
+      }
+      renderHud();
+    }, 1000);
+
+    renderHud();
+    drawBoard();
+    renderOverlay();
+
+    registerCleanup(() => {
+      if (moveTimerId !== null) {
+        clearInterval(moveTimerId);
+      }
+      if (countdownTimerId !== null) {
+        clearInterval(countdownTimerId);
+      }
+      window.removeEventListener("keydown", onKeyDown);
+      overlayEl?.removeEventListener("click", onOverlayClick);
+      pauseToggleEl?.removeEventListener("click", togglePause);
+      mobilePad?.removeEventListener("click", onPadClick);
+    });
+  }
+
+  function randomFood(snake, gridSize) {
+    let candidate = { x: 5, y: 5 };
+    let blocked = true;
+    while (blocked) {
+      candidate = {
+        x: Math.floor(Math.random() * gridSize),
+        y: Math.floor(Math.random() * gridSize)
+      };
+      blocked = snake.some((segment) => segment.x === candidate.x && segment.y === candidate.y);
+    }
+    return candidate;
+  }
+
+  function renderMatchingScene() {
+    renderMemoryRecallScene({
+      title: "Memory Match",
+      statsKey: "memoryBest",
+      bestLabel: "Best Recall",
+      withDistraction: false
+    });
+  }
+
+  function renderMatchingTwoScene() {
+    renderMemoryRecallScene({
+      title: "Memory Match II",
+      statsKey: "memoryTwoBest",
+      bestLabel: "Best Recall",
+      withDistraction: true
+    });
+  }
+
+  function renderMemoryRecallScene(config) {
+    root.innerHTML = `
+      <section class="screen">
+        <div class="compact-inner">
+          <div class="header-row">
+            <button class="chip-button" id="mem-back" aria-label="Back to hub"><</button>
+            <h1 class="title">${config.title}</h1>
+            <div style="width:40px"></div>
+          </div>
+
+          <div class="stats-row memory-stats">
+            <article class="stat-box">
+              <p class="stat-label">Round</p>
+              <p class="stat-value" id="mem-round">1</p>
+            </article>
+            <article class="stat-box">
+              <p class="stat-label">Lives</p>
+              <p class="stat-value" id="mem-lives">3</p>
+            </article>
+            <article class="stat-box">
+              <p class="stat-label">Time</p>
+              <p class="stat-value" id="mem-time">${appState.timerValue}s</p>
+            </article>
+            <article class="stat-box">
+              <p class="stat-label">${config.bestLabel}</p>
+              <p class="stat-value" id="mem-best">${appState[config.statsKey] || 0}</p>
+            </article>
+          </div>
+
+          <div class="board-wrap">
+            <div class="memory-grid" id="mem-grid"></div>
+            <div class="overlay hidden" id="mem-overlay"></div>
+          </div>
+          <p class="status-copy" id="mem-status">Watch the green tiles, then tap their locations.</p>
+        </div>
+      </section>
+    `;
+
+    const gridEl = root.querySelector("#mem-grid");
+    const overlayEl = root.querySelector("#mem-overlay");
+    const statusEl = root.querySelector("#mem-status");
+    const roundEl = root.querySelector("#mem-round");
+    const livesEl = root.querySelector("#mem-lives");
+    const timeEl = root.querySelector("#mem-time");
+    const bestEl = root.querySelector("#mem-best");
+    const backButton = root.querySelector("#mem-back");
+    let timeLeft = appState.timerValue;
+    let gameOver = false;
+    let round = 1;
+    let litCount = 2;
+    let lives = 3;
+    let phase = "preview";
+    let activeTiles = new Set();
+    let distractTiles = new Set();
+    let selectedTiles = new Set();
+    let timerId = null;
+    const timeoutIds = new Set();
+
+    function scheduleTask(fn, ms) {
+      const id = window.setTimeout(() => {
+        timeoutIds.delete(id);
+        fn();
+      }, ms);
+      timeoutIds.add(id);
+    }
+
+    function setBest(nextValue) {
+      if (updateBestStat(config.statsKey, nextValue) && bestEl) {
+        bestEl.textContent = String(nextValue);
+      }
+    }
+
+    function buildGrid() {
+      if (!gridEl) {
+        return;
+      }
+      const size = 5;
+      const total = size * size;
+      gridEl.style.setProperty("--grid-size", String(size));
+      gridEl.innerHTML = Array.from({ length: total })
+        .map((_, index) => `<button class="memory-cell" data-index="${index}" aria-label="Memory tile ${index + 1}"></button>`)
+        .join("");
+    }
+
+    function updateGridVisual(showAnswers = false) {
+      if (!gridEl) {
+        return;
+      }
+      const cells = gridEl.querySelectorAll(".memory-cell");
+      cells.forEach((cell) => {
+        const idx = Number(cell.getAttribute("data-index"));
+        const isTarget = activeTiles.has(idx);
+        const isDistract = distractTiles.has(idx);
+        const isSelected = selectedTiles.has(idx);
+        cell.classList.toggle("lit", phase === "preview" && isTarget);
+        cell.classList.toggle("distract", phase === "preview" && config.withDistraction && isDistract);
+        cell.classList.toggle("selected", isSelected);
+        cell.classList.toggle("reveal", showAnswers && isTarget);
+      });
+    }
+
+    function updateHud() {
+      if (roundEl) {
+        roundEl.textContent = String(round);
+      }
+      if (livesEl) {
+        livesEl.textContent = String(lives);
+        livesEl.classList.toggle("danger", lives <= 1);
+      }
+      if (timeEl) {
+        timeEl.textContent = `${timeLeft}s`;
+        timeEl.classList.toggle("danger", timeLeft < 10);
+      }
+    }
+
+    function finishGame(reason) {
+      gameOver = true;
+      setBest(litCount - 1);
+      updateGridVisual(true);
+      if (overlayEl) {
+        overlayEl.classList.remove("hidden");
+        overlayEl.innerHTML = `
+          <div class="overlay-card">
+            <h2 class="overlay-title">Session Over</h2>
+            <p class="overlay-copy">${reason} Max tracked tiles: ${litCount - 1}</p>
+            <div class="overlay-actions">
+              <button class="soft-btn" data-action="main-menu">Main Menu</button>
+              <button class="primary-btn" data-action="again">Play Again</button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function startPreview() {
+      phase = "preview";
+      selectedTiles.clear();
+      activeTiles.clear();
+      distractTiles.clear();
+      while (activeTiles.size < litCount) {
+        activeTiles.add(Math.floor(Math.random() * 25));
+      }
+      if (config.withDistraction) {
+        const distractCount = Math.max(2, litCount - 1);
+        const candidates = Array.from({ length: 25 }, (_, i) => i).filter((i) => !activeTiles.has(i));
+        shuffle(candidates).slice(0, distractCount).forEach((i) => distractTiles.add(i));
+      }
+      updateGridVisual(false);
+      if (statusEl) {
+        statusEl.textContent = `Memorize ${litCount} green tiles...`;
+      }
+      const previewMs = Math.max(900, 1700 - litCount * 80);
+      scheduleTask(() => {
+        if (gameOver) {
+          return;
+        }
+        phase = "recall";
+        updateGridVisual(false);
+        if (statusEl) {
+          statusEl.textContent = "Now tap every tile that was green.";
+        }
+      }, previewMs);
+    }
+
+    function nextRound() {
+      round += 1;
+      litCount += 1;
+      updateHud();
+      startPreview();
+    }
+
+    const onGridClick = (event) => {
+      if (gameOver || phase !== "recall") {
+        return;
+      }
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) {
+        return;
+      }
+      const button = target.closest(".memory-cell");
+      if (!button) {
+        return;
+      }
+      const index = Number(button.getAttribute("data-index"));
+      if (Number.isNaN(index) || selectedTiles.has(index)) {
+        return;
+      }
+
+      selectedTiles.add(index);
+      updateGridVisual(false);
+
+      if (!activeTiles.has(index)) {
+        lives -= 1;
+        updateHud();
+        if (lives <= 0) {
+          finishGame("No lives remaining.");
+          return;
+        }
+        if (statusEl) {
+          statusEl.textContent = `Wrong tile. ${lives} life/lives left.`;
+        }
+        phase = "preview";
+        scheduleTask(() => {
+          if (!gameOver) {
+            startPreview();
+          }
+        }, 650);
+        return;
+      }
+
+      if (selectedTiles.size === activeTiles.size) {
+        setBest(litCount);
+        if (statusEl) {
+          statusEl.textContent = "Correct. Next round...";
+        }
+        phase = "preview";
+        scheduleTask(() => {
+          if (!gameOver) {
+            nextRound();
+          }
+        }, 700);
+      }
+    };
+
+    const onOverlayClick = (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) {
+        return;
+      }
+      const button = target.closest("button");
+      if (!button) {
+        return;
+      }
+      const action = button.getAttribute("data-action");
+      if (action === "main-menu") {
+        setScene(SCENES.MOOD);
+      } else if (action === "again") {
+        cleanupScene();
+        renderMemoryRecallScene(config);
+      }
+    };
+
+    backButton?.addEventListener("click", () => setScene(SCENES.HUB));
+    gridEl?.addEventListener("click", onGridClick);
+    overlayEl?.addEventListener("click", onOverlayClick);
+
+    timerId = window.setInterval(() => {
+      if (gameOver) {
+        return;
+      }
+      timeLeft -= 1;
+      if (timeLeft <= 0) {
+        timeLeft = 0;
+        updateHud();
+        finishGame("Time is up.");
+        return;
+      }
+      updateHud();
+    }, 1000);
+
+    buildGrid();
+    updateHud();
+    startPreview();
+
+    registerCleanup(() => {
+      if (timerId !== null) {
+        clearInterval(timerId);
+      }
+      timeoutIds.forEach((id) => clearTimeout(id));
+      gridEl?.removeEventListener("click", onGridClick);
+      overlayEl?.removeEventListener("click", onOverlayClick);
+    });
+  }
+
+  function renderPongVerticalScene() {
+    root.innerHTML = `
+      <section class="screen">
+        <div class="compact-inner">
+          <div class="header-row">
+            <button class="chip-button" id="pong-back" aria-label="Back to hub"><</button>
+            <h1 class="title">Vertical Pong</h1>
+            <div style="width:40px"></div>
+          </div>
+          <div class="stats-row two">
+            <article class="stat-box">
+              <p class="stat-label">Rally</p>
+              <p class="stat-value" id="pong-score">0</p>
+            </article>
+            <article class="stat-box">
+              <p class="stat-label">Best</p>
+              <p class="stat-value" id="pong-best">${appState.pongBest}</p>
+            </article>
+          </div>
+          <div class="board-wrap">
+            <canvas id="pong-canvas" class="pong-canvas" width="360" height="520"></canvas>
+            <div class="overlay hidden" id="pong-overlay"></div>
+          </div>
+          <p class="status-copy">Use Left/Right arrows to move the bottom paddle.</p>
+        </div>
+      </section>
+    `;
+
+    const canvas = root.querySelector("#pong-canvas");
+    if (!(canvas instanceof HTMLCanvasElement)) {
+      return;
+    }
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      return;
+    }
+    const scoreEl = root.querySelector("#pong-score");
+    const bestEl = root.querySelector("#pong-best");
+    const overlayEl = root.querySelector("#pong-overlay");
+    const backButton = root.querySelector("#pong-back");
+
+    let score = 0;
+    let running = true;
+    let rafId = null;
+    let keys = { left: false, right: false };
+    const paddleW = 92;
+    const paddleH = 12;
+    let playerX = (canvas.width - paddleW) / 2;
+    let aiX = (canvas.width - paddleW) / 2;
+    const aiY = 22;
+    const playerY = canvas.height - 34;
+    const ball = {
+      x: canvas.width / 2,
+      y: canvas.height / 2,
+      vx: 160 * (Math.random() > 0.5 ? 1 : -1),
+      vy: 220
+    };
+    let lastTime = performance.now();
+
+    function setPongBest(nextValue) {
+      if (updateBestStat("pongBest", nextValue) && bestEl) {
+        bestEl.textContent = String(nextValue);
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#0f0f12";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = "#24242a";
+      ctx.strokeRect(1, 1, canvas.width - 2, canvas.height - 2);
+
+      ctx.fillStyle = "#34d399";
+      ctx.fillRect(playerX, playerY, paddleW, paddleH);
+      ctx.fillStyle = "#93c5fd";
+      ctx.fillRect(aiX, aiY, paddleW, paddleH);
+
+      ctx.fillStyle = "#f4f4f5";
+      ctx.beginPath();
+      ctx.arc(ball.x, ball.y, 8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function endGame() {
+      running = false;
+      setPongBest(score);
+      if (overlayEl) {
+        overlayEl.classList.remove("hidden");
+        overlayEl.innerHTML = `
+          <div class="overlay-card">
+            <h2 class="overlay-title">Game Over</h2>
+            <p class="overlay-copy">Rally score: ${score}</p>
+            <div class="overlay-actions">
+              <button class="soft-btn" data-action="main-menu">Main Menu</button>
+              <button class="primary-btn" data-action="again">Play Again</button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function reset() {
+      score = 0;
+      if (scoreEl) {
+        scoreEl.textContent = "0";
+      }
+      playerX = (canvas.width - paddleW) / 2;
+      aiX = (canvas.width - paddleW) / 2;
+      ball.x = canvas.width / 2;
+      ball.y = canvas.height / 2;
+      ball.vx = 160 * (Math.random() > 0.5 ? 1 : -1);
+      ball.vy = 220 * (Math.random() > 0.5 ? 1 : -1);
+      running = true;
+      overlayEl?.classList.add("hidden");
+      overlayEl.innerHTML = "";
+    }
+
+    function loop(now) {
+      const dt = Math.min(0.03, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (running) {
+        const speed = 290;
+        if (keys.left) {
+          playerX -= speed * dt;
+        }
+        if (keys.right) {
+          playerX += speed * dt;
+        }
+        playerX = Math.max(0, Math.min(canvas.width - paddleW, playerX));
+
+        const aiTarget = ball.x - paddleW / 2;
+        aiX += (aiTarget - aiX) * Math.min(1, dt * 2.8);
+        aiX = Math.max(0, Math.min(canvas.width - paddleW, aiX));
+
+        ball.x += ball.vx * dt;
+        ball.y += ball.vy * dt;
+        if (ball.x <= 8 || ball.x >= canvas.width - 8) {
+          ball.vx *= -1;
+          ball.x = Math.max(8, Math.min(canvas.width - 8, ball.x));
+        }
+
+        const hitPlayer =
+          ball.y + 8 >= playerY &&
+          ball.y - 8 <= playerY + paddleH &&
+          ball.x >= playerX &&
+          ball.x <= playerX + paddleW &&
+          ball.vy > 0;
+        if (hitPlayer) {
+          ball.vy = -Math.abs(ball.vy) * 1.03;
+          ball.vx += (ball.x - (playerX + paddleW / 2)) * 2.2;
+          score += 1;
+          setPongBest(score);
+          if (scoreEl) {
+            scoreEl.textContent = String(score);
+          }
+        }
+
+        const hitAi =
+          ball.y - 8 <= aiY + paddleH &&
+          ball.y + 8 >= aiY &&
+          ball.x >= aiX &&
+          ball.x <= aiX + paddleW &&
+          ball.vy < 0;
+        if (hitAi) {
+          ball.vy = Math.abs(ball.vy) * 1.03;
+          ball.vx += (ball.x - (aiX + paddleW / 2)) * 1.5;
+        }
+
+        if (ball.y > canvas.height + 20 || ball.y < -20) {
+          endGame();
+        }
+      }
+
+      draw();
+      rafId = window.requestAnimationFrame(loop);
+    }
+
+    const onKeyDown = (event) => {
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        keys.left = true;
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        keys.right = true;
+      }
+    };
+    const onKeyUp = (event) => {
+      if (event.key === "ArrowLeft") {
+        keys.left = false;
+      } else if (event.key === "ArrowRight") {
+        keys.right = false;
+      }
+    };
+    const onOverlayClick = (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) {
+        return;
+      }
+      const button = target.closest("button");
+      if (!button) {
+        return;
+      }
+      const action = button.getAttribute("data-action");
+      if (action === "main-menu") {
+        setScene(SCENES.MOOD);
+      } else if (action === "again") {
+        reset();
+      }
+    };
+
+    backButton?.addEventListener("click", () => setScene(SCENES.HUB));
+    overlayEl?.addEventListener("click", onOverlayClick);
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
+    draw();
+    rafId = window.requestAnimationFrame(loop);
+
+    registerCleanup(() => {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+      }
+      overlayEl?.removeEventListener("click", onOverlayClick);
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+    });
+  }
+
+  function renderWordGeneratorScene() {
+    root.innerHTML = `
+      <section class="screen">
+        <div class="compact-inner">
+          <div class="header-row">
+            <button class="chip-button" id="word-back" aria-label="Back to hub"><</button>
+            <h1 class="title">Random Word Generator</h1>
+            <div style="width:40px"></div>
+          </div>
+          <div class="panel">
+            <div id="word-stage"></div>
+          </div>
+        </div>
+      </section>
+    `;
+
+    const wordBank = {
+      Animals: ["Giraffe", "Dolphin", "Panda", "Penguin", "Kangaroo", "Octopus", "Peacock", "Hedgehog"],
+      Food: ["Pizza", "Sushi", "Pancake", "Burrito", "Cupcake", "Popcorn", "Noodles", "Mango"],
+      Jobs: ["Pilot", "Chef", "Scientist", "Teacher", "Detective", "Firefighter", "Dentist", "Farmer"],
+      Places: ["Airport", "Library", "Museum", "Beach", "Zoo", "Hospital", "Stadium", "Castle"],
+      Movies: ["Superhero", "Alien", "Time Travel", "Treasure Hunt", "Space Mission", "Secret Agent", "Monster", "Robot"],
+      Mixed: ["Backpack", "Volcano", "Compass", "Skateboard", "Umbrella", "Magic Trick", "Treasure", "Lighthouse"]
+    };
+
+    const modeTips = {
+      Pictionary: "Draw without letters or numbers.",
+      Charades: "Act it out silently using gestures.",
+      "What Am I": "Answer yes/no questions to guess identity."
+    };
+
+    const backButton = root.querySelector("#word-back");
+    const stageEl = root.querySelector("#word-stage");
+    let selectedMode = "Pictionary";
+    let selectedCategory = "Animals";
+    let stage = "settings";
+
+    function pickWord() {
+      const pool = wordBank[selectedCategory] || wordBank.Mixed;
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function renderStage() {
+      if (!stageEl) {
+        return;
+      }
+      if (stage === "settings") {
+        stageEl.innerHTML = `
+          <label class="input-label" for="word-mode">Game Mode</label>
+          <select id="word-mode" class="word-select">
+            <option value="Pictionary" ${selectedMode === "Pictionary" ? "selected" : ""}>Pictionary</option>
+            <option value="Charades" ${selectedMode === "Charades" ? "selected" : ""}>Charades</option>
+            <option value="What Am I" ${selectedMode === "What Am I" ? "selected" : ""}>What Am I?</option>
+          </select>
+
+          <label class="input-label" for="word-category">Category</label>
+          <select id="word-category" class="word-select">
+            <option value="Animals" ${selectedCategory === "Animals" ? "selected" : ""}>Animals</option>
+            <option value="Food" ${selectedCategory === "Food" ? "selected" : ""}>Food</option>
+            <option value="Jobs" ${selectedCategory === "Jobs" ? "selected" : ""}>Jobs</option>
+            <option value="Places" ${selectedCategory === "Places" ? "selected" : ""}>Places</option>
+            <option value="Movies" ${selectedCategory === "Movies" ? "selected" : ""}>Movies</option>
+            <option value="Mixed" ${selectedCategory === "Mixed" ? "selected" : ""}>Mixed</option>
+          </select>
+          <div class="word-actions">
+            <button class="primary-btn" data-action="continue">Continue</button>
+          </div>
+        `;
+        return;
+      }
+      if (stage === "explain") {
+        stageEl.innerHTML = `
+          <div class="word-card">
+            <p class="word-label">${escapeHtml(selectedMode)}</p>
+            <h2 class="word-value">How to Play</h2>
+            <p class="word-mode">${escapeHtml(modeTips[selectedMode])}</p>
+            <p class="word-mode">Category: ${escapeHtml(selectedCategory)}</p>
+          </div>
+          <div class="word-actions">
+            <button class="dark-btn" data-action="back-settings">Back</button>
+            <button class="primary-btn" data-action="start">Start</button>
+          </div>
+        `;
+        return;
+      }
+      const currentWord = pickWord();
+      stageEl.innerHTML = `
+        <div class="word-play-only">
+          <h1 class="word-only">${escapeHtml(currentWord)}</h1>
+        </div>
+        <div class="word-actions">
+          <button class="dark-btn" data-action="settings">Settings</button>
+          <button class="primary-btn" data-action="next">Next Word</button>
+        </div>
+      `;
+    }
+
+    const onStageClick = (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) {
+        return;
+      }
+      const button = target.closest("button");
+      if (!button) {
+        return;
+      }
+      const action = button.getAttribute("data-action");
+      if (action === "continue") {
+        const modeEl = stageEl.querySelector("#word-mode");
+        const categoryEl = stageEl.querySelector("#word-category");
+        if (modeEl instanceof HTMLSelectElement) {
+          selectedMode = modeEl.value;
+        }
+        if (categoryEl instanceof HTMLSelectElement) {
+          selectedCategory = categoryEl.value;
+        }
+        stage = "explain";
+      } else if (action === "back-settings" || action === "settings") {
+        stage = "settings";
+      } else if (action === "start" || action === "next") {
+        stage = "play";
+      }
+      renderStage();
+    };
+
+    backButton?.addEventListener("click", () => setScene(SCENES.HUB));
+    stageEl?.addEventListener("click", onStageClick);
+    renderStage();
+  }
+
+  function renderOddOneOutScene() {
+    root.innerHTML = `
+      <section class="screen">
+        <div class="compact-inner">
+          <div class="header-row">
+            <button class="chip-button" id="odd-back" aria-label="Back to hub"><</button>
+            <h1 class="title">Odd-One-Out</h1>
+            <div style="width:40px"></div>
+          </div>
+
+          <div class="stats-row">
+            <article class="stat-box">
+              <p class="stat-label">Score</p>
+              <p class="stat-value" id="odd-score">0</p>
+            </article>
+            <article class="stat-box">
+              <p class="stat-label">Time</p>
+              <p class="stat-value" id="odd-time">${appState.timerValue}s</p>
+            </article>
+            <article class="stat-box">
+              <p class="stat-label">Best</p>
+              <p class="stat-value" id="odd-best">${appState.oddOneBest}</p>
+            </article>
+          </div>
+
+          <div class="board-wrap">
+            <div class="odd-board">
+              <div class="odd-grid" id="odd-grid" style="--grid-size:3;"></div>
+            </div>
+            <div class="overlay hidden" id="odd-overlay"></div>
+          </div>
+          <p class="status-copy" id="odd-status">Find the one emoji that looks different.</p>
+        </div>
+      </section>
+    `;
+
+    const emojiPairs = [
+      { base: "😀", odd: "😃" },
+      { base: "😄", odd: "😁" },
+      { base: "🙂", odd: "😊" },
+      { base: "🥳", odd: "🤩" },
+      { base: "🐶", odd: "🐺" },
+      { base: "🍎", odd: "🍏" },
+      { base: "🌕", odd: "🌖" },
+      { base: "⭐", odd: "🌟" },
+      { base: "🎈", odd: "🎉" },
+      { base: "🟩", odd: "🟦" }
+    ];
+
+    const scoreEl = root.querySelector("#odd-score");
+    const timeEl = root.querySelector("#odd-time");
+    const bestEl = root.querySelector("#odd-best");
+    const gridEl = root.querySelector("#odd-grid");
+    const overlayEl = root.querySelector("#odd-overlay");
+    const statusEl = root.querySelector("#odd-status");
+    const backButton = root.querySelector("#odd-back");
+
+    let score = 0;
+    let timeLeft = appState.timerValue;
+    let gameOver = false;
+    let gridSize = 3;
+    let oddIndex = 0;
+    let currentPair = emojiPairs[0];
+    let timerId = null;
+
+    function persistBest(nextBest) {
+      updateBestStat("oddOneBest", nextBest);
+    }
+
+    function updateHud() {
+      if (scoreEl) {
+        scoreEl.textContent = String(score);
+      }
+      if (timeEl) {
+        timeEl.textContent = `${timeLeft}s`;
+        timeEl.classList.toggle("danger", timeLeft < 10);
+      }
+      if (bestEl) {
+        bestEl.textContent = String(appState.oddOneBest);
+      }
+    }
+
+    function renderOverlay(reasonText) {
+      if (!overlayEl) {
+        return;
+      }
+      if (!gameOver) {
+        overlayEl.classList.add("hidden");
+        overlayEl.innerHTML = "";
+        return;
+      }
+      overlayEl.classList.remove("hidden");
+      overlayEl.innerHTML = `
+        <div class="overlay-card">
+          <h2 class="overlay-title">Round Over</h2>
+          <p class="overlay-copy">${reasonText} Score: ${score}</p>
+          <div class="overlay-actions">
+            <button class="soft-btn" data-action="main-menu">Main Menu</button>
+            <button class="primary-btn" data-action="again">Play Again</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderGrid() {
+      if (!gridEl) {
+        return;
+      }
+      const cellCount = gridSize * gridSize;
+      gridEl.style.setProperty("--grid-size", String(gridSize));
+      gridEl.innerHTML = Array.from({ length: cellCount })
+        .map((_, index) => {
+          const emoji = index === oddIndex ? currentPair.odd : currentPair.base;
+          return `<button class="odd-cell" data-index="${index}" aria-label="Emoji cell ${index + 1}">${emoji}</button>`;
+        })
+        .join("");
+
+      if (statusEl) {
+        statusEl.textContent = `Grid ${gridSize}x${gridSize}. Find the odd emoji.`;
+      }
+    }
+
+    function nextRound() {
+      gridSize = Math.min(3 + Math.floor(score / 3), 7);
+      const cellCount = gridSize * gridSize;
+      oddIndex = Math.floor(Math.random() * cellCount);
+      currentPair = emojiPairs[Math.floor(Math.random() * emojiPairs.length)];
+      renderGrid();
+    }
+
+    function finishGame(reasonText) {
+      gameOver = true;
+      if (score > appState.oddOneBest) {
+        persistBest(score);
+      }
+      updateHud();
+      renderOverlay(reasonText);
+    }
+
+    function resetGame() {
+      score = 0;
+      timeLeft = appState.timerValue;
+      gameOver = false;
+      updateHud();
+      renderOverlay("");
+      nextRound();
+    }
+
+    const onGridClick = (event) => {
+      if (gameOver) {
+        return;
+      }
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) {
+        return;
+      }
+      const button = target.closest("button");
+      if (!button) {
+        return;
+      }
+      const cellIndex = Number(button.getAttribute("data-index"));
+      if (Number.isNaN(cellIndex)) {
+        return;
+      }
+      if (cellIndex === oddIndex) {
+        score += 1;
+        if (score > appState.oddOneBest) {
+          persistBest(score);
+        }
+        updateHud();
+        nextRound();
+      } else {
+        finishGame("Wrong tile.");
+      }
+    };
+
+    const onOverlayClick = (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) {
+        return;
+      }
+      const button = target.closest("button");
+      if (!button) {
+        return;
+      }
+      const action = button.getAttribute("data-action");
+      if (action === "main-menu") {
+        setScene(SCENES.MOOD);
+      } else if (action === "again") {
+        resetGame();
+      }
+    };
+
+    backButton?.addEventListener("click", () => setScene(SCENES.HUB));
+    gridEl?.addEventListener("click", onGridClick);
+    overlayEl?.addEventListener("click", onOverlayClick);
+
+    timerId = window.setInterval(() => {
+      if (gameOver) {
+        return;
+      }
+      timeLeft -= 1;
+      if (timeLeft <= 0) {
+        timeLeft = 0;
+        finishGame("Time is up.");
+        return;
+      }
+      updateHud();
+    }, 1000);
+
+    resetGame();
+
+    registerCleanup(() => {
+      if (timerId !== null) {
+        clearInterval(timerId);
+      }
+      gridEl?.removeEventListener("click", onGridClick);
+      overlayEl?.removeEventListener("click", onOverlayClick);
+    });
+  }
+
+  function renderBreathingScene() {
+    root.innerHTML = `
+      <section class="screen">
+        <div class="compact-inner">
+          <div class="header-row">
+            <button class="chip-button" id="breathing-back" aria-label="Back to hub"><</button>
+            <h1 class="title">Box Breathing</h1>
+            <div style="width:40px"></div>
+          </div>
+
+          <div class="breath-wrap">
+            <div class="breath-box">
+              <div class="breath-outline"></div>
+              <div class="breath-circle" id="breath-circle">Breathe</div>
+              <div class="breath-dot" id="breath-dot"></div>
+            </div>
+          </div>
+
+          <div class="breath-step">
+            <h2 id="breath-step">Inhale</h2>
+            <p id="breath-time">4s</p>
+          </div>
+
+          <button class="primary-btn full-btn" id="breath-toggle">Start Session</button>
+          <p class="breath-copy">
+            Follow the light around the box: inhale up, hold right, exhale down, hold left.
+          </p>
+        </div>
+      </section>
+    `;
+
+    const steps = [
+      { text: "Inhale", durationMs: 4000 },
+      { text: "Hold", durationMs: 4000 },
+      { text: "Exhale", durationMs: 4000 },
+      { text: "Hold", durationMs: 4000 }
+    ];
+
+    const backButton = root.querySelector("#breathing-back");
+    const stepEl = root.querySelector("#breath-step");
+    const timeEl = root.querySelector("#breath-time");
+    const toggleButton = root.querySelector("#breath-toggle");
+    const dotEl = root.querySelector("#breath-dot");
+    const circleEl = root.querySelector("#breath-circle");
+
+    let currentStep = 0;
+    let elapsedMs = 0;
+    let active = false;
+    let timerId = null;
+
+    function computeDotPosition(stepIndex, progress) {
+      if (stepIndex === 0) {
+        return { x: 0, y: 1 - progress };
+      }
+      if (stepIndex === 1) {
+        return { x: progress, y: 0 };
+      }
+      if (stepIndex === 2) {
+        return { x: 1, y: progress };
+      }
+      return { x: 1 - progress, y: 1 };
+    }
+
+    function computeScale(stepIndex, progress) {
+      if (stepIndex === 0) {
+        return 1 + progress * 0.5;
+      }
+      if (stepIndex === 1) {
+        return 1.5;
+      }
+      if (stepIndex === 2) {
+        return 1.5 - progress * 0.5;
+      }
+      return 1;
+    }
+
+    function renderBreathVisual() {
+      const step = steps[currentStep];
+      const progress = Math.min(elapsedMs / step.durationMs, 1);
+      const timeLeft = Math.max(1, Math.ceil((step.durationMs - elapsedMs) / 1000));
+      const dot = computeDotPosition(currentStep, progress);
+      const scale = computeScale(currentStep, progress);
+
+      if (stepEl) {
+        stepEl.textContent = step.text;
+      }
+      if (timeEl) {
+        timeEl.textContent = `${timeLeft}s`;
+      }
+      if (toggleButton) {
+        toggleButton.textContent = active ? "Pause" : "Start Session";
+        toggleButton.className = active ? "dark-btn full-btn" : "primary-btn full-btn";
+      }
+      if (dotEl) {
+        dotEl.style.left = `${dot.x * 100}%`;
+        dotEl.style.top = `${dot.y * 100}%`;
+      }
+      if (circleEl) {
+        circleEl.style.transform = `scale(${scale})`;
+        circleEl.style.opacity = active ? "1" : "0.5";
+      }
+    }
+
+    function tick() {
+      if (!active) {
+        return;
+      }
+      elapsedMs += 100;
+      const step = steps[currentStep];
+      if (elapsedMs >= step.durationMs) {
+        elapsedMs = 0;
+        currentStep = (currentStep + 1) % steps.length;
+      }
+      renderBreathVisual();
+    }
+
+    const onToggle = () => {
+      active = !active;
+      renderBreathVisual();
+    };
+
+    backButton?.addEventListener("click", () => setScene(SCENES.HUB));
+    toggleButton?.addEventListener("click", onToggle);
+    timerId = window.setInterval(tick, 100);
+    renderBreathVisual();
+
+    registerCleanup(() => {
+      if (timerId !== null) {
+        clearInterval(timerId);
+      }
+      toggleButton?.removeEventListener("click", onToggle);
+    });
+  }
+
+  function renderRelaxationScene() {
+    root.innerHTML = `
+      <section class="screen">
+        <div class="screen-inner" style="max-width:860px">
+          <div class="header-row">
+            <button class="chip-button" id="relax-back" aria-label="Back to hub"><</button>
+            <h1 class="title">Muscle Relaxation</h1>
+            <div style="width:40px"></div>
+          </div>
+
+          <div class="relax-video">
+            <iframe
+              src="https://www.youtube.com/embed/86m4RC_ADEY"
+              title="Progressive Muscle Relaxation"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen
+            ></iframe>
+          </div>
+
+          <section class="panel">
+            <p>
+              Progressive Muscle Relaxation (PMR) alternates tension and release across muscle groups.
+              This trains awareness of stress signals and helps reduce physical tension over time.
+            </p>
+          </section>
+          <p class="center-copy">Find a quiet place, get comfortable, and follow the guided sequence.</p>
+        </div>
+      </section>
+    `;
+
+    const backButton = root.querySelector("#relax-back");
+    backButton?.addEventListener("click", () => setScene(SCENES.HUB));
+  }
+
+  function renderMoodScene(versionAtStart) {
+    root.innerHTML = `
+      <section class="screen">
+        <div class="screen-inner" style="max-width:860px">
+          <div class="header-row">
+            <button class="chip-button" id="mood-back" aria-label="Back to hub"><</button>
+            <h1 class="title">Mood Tracker</h1>
+            <div style="width:40px"></div>
+          </div>
+
+          <section class="mood-card">
+            <div class="mood-top">
+              <div>
+                <h2 class="mood-title">How are you feeling today?</h2>
+                <p class="mood-sub">Entries are stored locally in IndexedDB.</p>
+              </div>
+              <div class="mood-tabs">
+                <button class="mood-tab active" data-view="log">Log</button>
+                <button class="mood-tab" data-view="trends">Trends</button>
+              </div>
+            </div>
+            <div id="mood-content"></div>
+          </section>
+        </div>
+      </section>
+    `;
+
+    const moodDefs = [
+      { score: 1, icon: "😞", label: "Not Great", moodClass: "m1" },
+      { score: 2, icon: "😐", label: "Okay", moodClass: "m2" },
+      { score: 3, icon: "🙂", label: "Good", moodClass: "m3" },
+      { score: 4, icon: "🤩", label: "Amazing", moodClass: "m4" }
+    ];
+
+    const backButton = root.querySelector("#mood-back");
+    const tabs = root.querySelectorAll(".mood-tab");
+    const content = root.querySelector("#mood-content");
+    const card = root.querySelector(".mood-card");
+
+    let selectedScore = null;
+    let note = "";
+    let history = [];
+    let view = "log";
+    let saving = false;
+
+    function getMoodDef(score) {
+      return moodDefs.find((entry) => entry.score === score);
+    }
+
+    function renderLogView() {
+      if (!content) {
+        return;
+      }
+      content.innerHTML = `
+        <div class="mood-grid">
+          ${moodDefs
+            .map(
+              (mood) => `
+              <button class="mood-btn ${selectedScore === mood.score ? `selected ${mood.moodClass}` : ""}" data-score="${mood.score}">
+                <strong>${mood.icon}</strong>
+                <span>${mood.label}</span>
+              </button>
+            `
+            )
+            .join("")}
+        </div>
+        <label class="input-label" for="mood-note">Add a note (optional)</label>
+        <textarea id="mood-note" class="text-area" placeholder="What is on your mind?">${escapeHtml(note)}</textarea>
+        <button class="primary-btn full-btn" data-action="save-mood" ${selectedScore === null || saving ? "disabled" : ""}>
+          ${saving ? "Saving..." : "Save Entry"}
+        </button>
+      `;
+    }
+
+    function renderTrendsView() {
+      if (!content) {
+        return;
+      }
+
+      const recentMarkup = history
+        .slice()
+        .reverse()
+        .map((entry) => {
+          const mood = getMoodDef(entry.score);
+          return `
+            <article class="recent-item">
+              <div class="recent-head">
+                <h4 class="recent-title">${mood ? mood.label : "Mood"}</h4>
+                <span class="recent-date">${formatShortDate(entry.timestamp)}</span>
+              </div>
+              ${entry.note ? `<p class="recent-note">${escapeHtml(entry.note)}</p>` : ""}
+            </article>
+          `;
+        })
+        .join("");
+
+      content.innerHTML = `
+        ${
+          history.length < 2
+            ? `<div class="empty-state">Log at least two entries to view your trend chart.</div>`
+            : `<div class="mood-chart">${buildMoodChart(history)}</div>`
+        }
+        <label class="input-label">Recent Entries</label>
+        <div class="recent-list">
+          ${recentMarkup || `<div class="empty-state">No mood entries saved yet.</div>`}
+        </div>
+      `;
+    }
+
+    function renderCurrentView() {
+      tabs.forEach((tab) => {
+        const tabView = tab.getAttribute("data-view");
+        tab.classList.toggle("active", tabView === view);
+      });
+      if (view === "log") {
+        renderLogView();
+      } else {
+        renderTrendsView();
+      }
+    }
+
+    async function refreshHistory() {
+      history = await DB.getMoods();
+      if (versionAtStart !== renderVersion || appState.scene !== SCENES.MOOD) {
+        return;
+      }
+      renderCurrentView();
+    }
+
+    const onCardClick = async (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) {
+        return;
+      }
+      const button = target.closest("button");
+      if (!button) {
+        return;
+      }
+
+      const nextView = button.getAttribute("data-view");
+      if (nextView === "log" || nextView === "trends") {
+        view = nextView;
+        renderCurrentView();
+        return;
+      }
+
+      const scoreAttr = button.getAttribute("data-score");
+      if (scoreAttr) {
+        selectedScore = Number(scoreAttr);
+        renderCurrentView();
+        return;
+      }
+
+      const action = button.getAttribute("data-action");
+      if (action === "save-mood" && selectedScore !== null && !saving) {
+        saving = true;
+        renderCurrentView();
+        try {
+          await DB.addMood({
+            score: selectedScore,
+            note: note.trim(),
+            timestamp: new Date().toISOString()
+          });
+          selectedScore = null;
+          note = "";
+          view = "trends";
+          await refreshHistory();
+        } catch (error) {
+          console.error("Failed to save mood", error);
+        } finally {
+          saving = false;
+          renderCurrentView();
+        }
+      }
+    };
+
+    const onCardInput = (event) => {
+      const target = event.target;
+      if (target instanceof HTMLTextAreaElement && target.id === "mood-note") {
+        note = target.value;
+      }
+    };
+
+    backButton?.addEventListener("click", () => setScene(SCENES.HUB));
+    card?.addEventListener("click", onCardClick);
+    card?.addEventListener("input", onCardInput);
+    renderCurrentView();
+    refreshHistory().catch((error) => console.error("Failed to load mood history", error));
+
+    registerCleanup(() => {
+      card?.removeEventListener("click", onCardClick);
+      card?.removeEventListener("input", onCardInput);
+    });
+  }
+
+  function buildMoodChart(entries) {
+    const width = 700;
+    const height = 240;
+    const margin = { top: 20, right: 18, bottom: 34, left: 56 };
+    const innerWidth = width - margin.left - margin.right;
+    const innerHeight = height - margin.top - margin.bottom;
+    const xStep = entries.length > 1 ? innerWidth / (entries.length - 1) : 0;
+    const xForIndex = (index) => margin.left + xStep * index;
+    const yForScore = (score) => margin.top + ((4 - score) / 3) * innerHeight;
+
+    const points = entries.map((entry, index) => {
+      return {
+        x: xForIndex(index),
+        y: yForScore(entry.score),
+        label: formatShortDate(entry.timestamp)
+      };
+    });
+
+    const polylinePoints = points.map((point) => `${point.x},${point.y}`).join(" ");
+    const middle = points.map((point) => `L ${point.x} ${point.y}`).join(" ");
+    const areaPath = `
+      M ${points[0].x} ${margin.top + innerHeight}
+      ${middle}
+      L ${points[points.length - 1].x} ${margin.top + innerHeight}
+      Z
+    `;
+
+    const yLabels = [
+      { score: 4, label: "Amazing" },
+      { score: 3, label: "Good" },
+      { score: 2, label: "Okay" },
+      { score: 1, label: "Not Great" }
+    ];
+
+    const xTickStep = Math.max(1, Math.floor(entries.length / 5));
+    const xLabels = points
+      .filter((_, index) => index % xTickStep === 0 || index === points.length - 1)
+      .map(
+        (point, index, arr) => `
+          <text
+            x="${point.x}"
+            y="${height - 10}"
+            text-anchor="${index === 0 ? "start" : index === arr.length - 1 ? "end" : "middle"}"
+            fill="#71717a"
+            font-size="10"
+          >${point.label}</text>
+        `
+      )
+      .join("");
+
+    const yGrid = yLabels
+      .map((item) => {
+        const y = yForScore(item.score);
+        return `
+          <line x1="${margin.left}" y1="${y}" x2="${width - margin.right}" y2="${y}" stroke="#1f1f23" />
+          <text x="8" y="${y + 4}" fill="#71717a" font-size="10">${item.label}</text>
+        `;
+      })
+      .join("");
+
+    return `
+      <svg viewBox="0 0 ${width} ${height}" width="100%" height="240" role="img" aria-label="Mood trend chart">
+        ${yGrid}
+        <path d="${areaPath}" fill="rgba(16,185,129,0.2)"></path>
+        <polyline points="${polylinePoints}" fill="none" stroke="#10b981" stroke-width="3"></polyline>
+        ${points.map((point) => `<circle cx="${point.x}" cy="${point.y}" r="4" fill="#10b981"></circle>`).join("")}
+        ${xLabels}
+      </svg>
+    `;
+  }
+
+  function renderDiaryScene(versionAtStart) {
+    root.innerHTML = `
+      <section class="screen">
+        <div class="screen-inner" style="max-width:860px">
+          <div class="header-row">
+            <button class="chip-button" id="diary-back" aria-label="Back to hub"><</button>
+            <h1 class="title">Reflection Diary</h1>
+            <div style="width:40px"></div>
+          </div>
+          <div id="diary-list" class="diary-list">
+            <div class="empty-state">Loading reflections...</div>
+          </div>
+        </div>
+      </section>
+    `;
+
+    const backButton = root.querySelector("#diary-back");
+    const listEl = root.querySelector("#diary-list");
+    backButton?.addEventListener("click", () => setScene(SCENES.HUB));
+
+    DB.getReflections()
+      .then((reflections) => {
+        if (versionAtStart !== renderVersion || appState.scene !== SCENES.DIARY) {
+          return;
+        }
+        if (!listEl) {
+          return;
+        }
+
+        if (reflections.length === 0) {
+          listEl.innerHTML = `<div class="empty-state">No reflections yet. Complete Snake or Matching and tap Reflect.</div>`;
+          return;
+        }
+
+        listEl.innerHTML = reflections
+          .map((entry) => {
+            const tagClass = entry.gameName === "Snake" ? "snake" : "matching";
+            return `
+              <article class="diary-card">
+                <div class="diary-top">
+                  <span class="tag ${tagClass}">${escapeHtml(entry.gameName)}</span>
+                  <span class="diary-date">${formatFullDate(entry.timestamp)}</span>
+                </div>
+                <p class="diary-label">What helped</p>
+                <p class="diary-copy">"${escapeHtml(entry.helped)}"</p>
+                <p class="diary-label">What was not used</p>
+                <p class="diary-copy">"${escapeHtml(entry.didntUse)}"</p>
+                <div class="diary-bridge">
+                  <p class="diary-label">Bridging to real life</p>
+                  <p class="diary-copy">${escapeHtml(entry.bridging)}</p>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+      })
+      .catch((error) => {
+        console.error("Failed to load reflections", error);
+        if (versionAtStart !== renderVersion || appState.scene !== SCENES.DIARY) {
+          return;
+        }
+        if (listEl) {
+          listEl.innerHTML = `<div class="empty-state">Unable to load reflections.</div>`;
+        }
+      });
+  }
+
+  function openReflectionModal(gameName, onComplete) {
+    const questions = [
+      {
+        id: "helped",
+        badge: "Q1",
+        title: "What strategies helped?",
+        description: `Think about choices you made during ${gameName}. What worked best?`,
+        placeholder: "Example: planning ahead, staying calm near the end..."
+      },
+      {
+        id: "didntUse",
+        badge: "Q2",
+        title: "What strategies did you not use?",
+        description: "Were there ideas you skipped, or approaches that did not work?",
+        placeholder: "Example: I rushed too much and skipped safer options..."
+      },
+      {
+        id: "bridging",
+        badge: "Q3",
+        title: "Bridge to real life",
+        description: "How can these same strategies help with school, work, or another hard task?",
+        placeholder: "Example: break large tasks into smaller planned steps..."
+      }
+    ];
+
+    let stepIndex = 0;
+    const answers = {
+      helped: "",
+      didntUse: "",
+      bridging: ""
+    };
+
+    const modal = document.createElement("div");
+    modal.className = "modal-root";
+    document.body.appendChild(modal);
+
+    function closeModal() {
+      modal.remove();
+    }
+
+    function renderStep() {
+      const current = questions[stepIndex];
+      const value = answers[current.id];
+      modal.innerHTML = `
+        <section class="reflection-card">
+          <div class="reflection-head">
+            <div class="reflection-badge">${current.badge}</div>
+            <div>
+              <p class="reflection-step">Reflection ${stepIndex + 1}/${questions.length}</p>
+              <h3 class="reflection-title">${current.title}</h3>
+            </div>
+          </div>
+          <p class="reflection-desc">${current.description}</p>
+          <textarea class="text-area" id="reflection-answer" placeholder="${escapeHtml(current.placeholder)}">${escapeHtml(value)}</textarea>
+          <div class="progress-row">
+            <div class="progress-pips">
+              ${questions
+                .map((_, index) => `<span class="progress-pip ${index === stepIndex ? "active" : ""}"></span>`)
+                .join("")}
+            </div>
+            <button class="primary-btn" data-action="next" ${value.trim() ? "" : "disabled"}>
+              ${stepIndex === questions.length - 1 ? "Finish" : "Next"}
+            </button>
+          </div>
+        </section>
+      `;
+      const answerInput = modal.querySelector("#reflection-answer");
+      if (answerInput instanceof HTMLTextAreaElement) {
+        answerInput.focus();
+        answerInput.setSelectionRange(answerInput.value.length, answerInput.value.length);
+      }
+    }
+
+    const onInput = (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLTextAreaElement) || target.id !== "reflection-answer") {
+        return;
+      }
+      const current = questions[stepIndex];
+      answers[current.id] = target.value;
+      const nextButton = modal.querySelector('button[data-action="next"]');
+      if (nextButton instanceof HTMLButtonElement) {
+        nextButton.disabled = !target.value.trim();
+      }
+    };
+
+    const onClick = async (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) {
+        return;
+      }
+      const button = target.closest("button");
+      if (!button) {
+        return;
+      }
+      const action = button.getAttribute("data-action");
+      if (action !== "next") {
+        return;
+      }
+
+      const current = questions[stepIndex];
+      if (!answers[current.id].trim()) {
+        return;
+      }
+
+      if (stepIndex < questions.length - 1) {
+        stepIndex += 1;
+        renderStep();
+        return;
+      }
+
+      button.disabled = true;
+      try {
+        await DB.addReflection({
+          gameName,
+          helped: answers.helped.trim(),
+          didntUse: answers.didntUse.trim(),
+          bridging: answers.bridging.trim(),
+          timestamp: new Date().toISOString()
+        });
+      } catch (error) {
+        console.error("Failed to save reflection", error);
+      } finally {
+        closeModal();
+        if (typeof onComplete === "function") {
+          onComplete();
+        }
+      }
+    };
+
+    modal.addEventListener("input", onInput);
+    modal.addEventListener("click", onClick);
+    renderStep();
+  }
+
+  async function bootstrap() {
+    const loadScoreStat = async (key, scoreKey, dateKey) => {
+      const stored = await DB.getStat(key, 0);
+      if (typeof stored === "number") {
+        appState[scoreKey] = stored;
+        appState[dateKey] = null;
+      } else if (stored && typeof stored === "object") {
+        appState[scoreKey] = Number(stored.score || 0);
+        appState[dateKey] = stored.date || null;
+      } else {
+        appState[scoreKey] = 0;
+        appState[dateKey] = null;
+      }
+    };
+
+    appState.timerValue = await DB.getSetting("timerValue", 30);
+    await loadScoreStat("snakeHighScore", "snakeHighScore", "snakeHighScoreDate");
+    await loadScoreStat("memoryBest", "memoryBest", "memoryBestDate");
+    await loadScoreStat("memoryTwoBest", "memoryTwoBest", "memoryTwoBestDate");
+    await loadScoreStat("pongBest", "pongBest", "pongBestDate");
+    await loadScoreStat("oddOneBest", "oddOneBest", "oddOneBestDate");
+    render();
+  }
+
+  bootstrap().catch((error) => {
+    console.error("App bootstrap failed", error);
+    root.innerHTML = `
+      <section class="screen">
+        <div class="compact-inner">
+          <div class="panel">
+            <p>Unable to start the app. Check browser support for IndexedDB and reload.</p>
+          </div>
+        </div>
+      </section>
+    `;
+  });
+})();
+
+  </script>
+</body>
+</html>
