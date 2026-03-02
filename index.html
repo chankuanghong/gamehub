@@ -117,6 +117,10 @@ button {
   max-width: 680px;
   margin: 0 auto;
   padding: 26px 10px 40px;
+  min-height: calc(100vh - 58px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .hub-section {
@@ -229,6 +233,59 @@ button {
   gap: 10px;
 }
 
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.category-tile {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border: 1px solid var(--bg-3);
+  border-radius: var(--radius-xl);
+  padding: 14px;
+  background: linear-gradient(160deg, rgba(17, 17, 20, 0.95), rgba(24, 24, 27, 0.8));
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  align-items: start;
+  text-align: left;
+  gap: 8px;
+  transition: transform 140ms ease, border-color 140ms ease, background 140ms ease;
+}
+
+.category-tile:hover {
+  transform: translateY(-1px);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.category-tile .hub-card-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  font-size: 1.45rem;
+}
+
+.category-tile .hub-card-arrow {
+  justify-self: end;
+  align-self: end;
+  font-size: 1.3rem;
+  color: var(--text-2);
+}
+
+.category-title {
+  margin: 0;
+  font-size: 1.12rem;
+  line-height: 1.2;
+}
+
+.category-desc {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
 .hub-card {
   width: 100%;
   border: 1px solid var(--bg-3);
@@ -278,6 +335,11 @@ button {
   color: #fda4af;
 }
 
+.hub-card-icon.amber {
+  background: rgba(245, 158, 11, 0.14);
+  color: #fcd34d;
+}
+
 .hub-card-title {
   margin: 0 0 2px;
   font-size: 1.08rem;
@@ -295,12 +357,16 @@ button {
 }
 
 .hub-footer {
-  margin-top: 34px;
+  margin-top: 24px;
   padding-top: 14px;
   border-top: 1px solid #18181b;
   color: var(--text-3);
   text-align: center;
   font-size: 0.86rem;
+}
+
+.home-profile-card {
+  margin-top: 14px;
 }
 
 .rank-panel {
@@ -1331,6 +1397,327 @@ button {
   border-top: 1px solid var(--bg-3);
 }
 
+.creative-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.creative-card {
+  border: 1px solid var(--bg-3);
+  border-radius: 18px;
+  background: rgba(17, 17, 20, 0.9);
+  padding: 14px;
+  text-align: left;
+  width: 100%;
+}
+
+.creative-card-title {
+  margin: 0 0 4px;
+}
+
+.creative-card-copy {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 0.86rem;
+}
+
+.canvas-shell {
+  border: 1px solid var(--bg-3);
+  border-radius: 18px;
+  background: #0f0f12;
+  padding: 12px;
+}
+
+.canvas-stack {
+  position: relative;
+  width: min(92vw, 420px);
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.draw-canvas,
+.guide-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  border: 1px solid #2b2b33;
+  border-radius: 16px;
+  background: #070709;
+  touch-action: none;
+}
+
+.guide-canvas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: transparent;
+  border-color: transparent;
+}
+
+.drawing-controls {
+  margin-top: 12px;
+  display: grid;
+  gap: 8px;
+}
+
+.control-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.control-item {
+  border: 1px solid var(--bg-3);
+  border-radius: 12px;
+  background: #101013;
+  padding: 8px 10px;
+}
+
+.control-item label {
+  display: block;
+  margin: 0 0 6px;
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  font-weight: 700;
+}
+
+.color-input,
+.size-input {
+  width: 100%;
+}
+
+.toggle-row,
+.button-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.button-row.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.mini-btn {
+  border: 1px solid var(--bg-3);
+  border-radius: 10px;
+  background: #131318;
+  color: var(--text-1);
+  font-weight: 700;
+  min-height: 38px;
+}
+
+.mini-btn.active {
+  background: #1d2938;
+  border-color: #334155;
+  color: #dbeafe;
+}
+
+.mini-btn.gallery-btn {
+  background: rgba(245, 158, 11, 0.2);
+  border-color: rgba(245, 158, 11, 0.55);
+  color: #fcd34d;
+}
+
+.creative-card.gallery-launch {
+  border-color: rgba(245, 158, 11, 0.45);
+  background: linear-gradient(160deg, rgba(40, 30, 10, 0.9), rgba(27, 22, 10, 0.85));
+}
+
+.prompts-panel {
+  margin-top: 12px;
+  border: 1px solid var(--bg-3);
+  border-radius: 14px;
+  background: #101013;
+  padding: 12px;
+}
+
+.prompts-panel h3 {
+  margin: 0 0 8px;
+  font-size: 0.94rem;
+}
+
+.prompt-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.prompt-tag {
+  border: 1px solid #2f2f38;
+  border-radius: 999px;
+  padding: 4px 8px;
+  color: var(--text-2);
+  font-size: 0.76rem;
+}
+
+.trace-list {
+  margin: 8px 0 0;
+  color: var(--text-2);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.music-shell {
+  border: 1px solid var(--bg-3);
+  border-radius: 18px;
+  background: #0f0f12;
+  padding: 12px;
+}
+
+.music-pads {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.music-pad {
+  border: 1px solid #2b2b33;
+  border-radius: 12px;
+  min-height: 44px;
+  background: #131318;
+  color: var(--text-1);
+  font-weight: 700;
+}
+
+.music-pad:active {
+  transform: translateY(1px);
+}
+
+.seq-grid {
+  display: grid;
+  gap: 8px;
+}
+
+.seq-row {
+  display: grid;
+  grid-template-columns: 66px repeat(8, minmax(0, 1fr));
+  gap: 6px;
+  align-items: center;
+}
+
+.seq-label {
+  color: var(--text-2);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+}
+
+.seq-step {
+  border: 1px solid #2b2b33;
+  border-radius: 8px;
+  min-height: 30px;
+  background: #111116;
+}
+
+.seq-step.on {
+  background: rgba(56, 189, 248, 0.28);
+  border-color: rgba(56, 189, 248, 0.8);
+}
+
+.seq-step.current {
+  box-shadow: inset 0 0 0 2px rgba(16, 185, 129, 0.85);
+}
+
+.gallery-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 10px;
+}
+
+.gallery-card {
+  width: 100%;
+  border: 1px solid var(--bg-3);
+  border-radius: 12px;
+  background: rgba(17, 17, 20, 0.88);
+  text-align: left;
+  overflow: hidden;
+  padding: 0;
+}
+
+.gallery-preview {
+  width: 100%;
+  display: block;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  background: #0f0f12;
+}
+
+.gallery-body {
+  padding: 8px;
+}
+
+.gallery-title {
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+.gallery-meta {
+  margin: 3px 0 0;
+  color: var(--text-3);
+  font-size: 0.7rem;
+}
+
+.gallery-filter-row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.gallery-filter-btn {
+  border: 1px solid var(--bg-3);
+  border-radius: 10px;
+  background: #101013;
+  min-height: 36px;
+  color: var(--text-2);
+  font-weight: 700;
+}
+
+.gallery-filter-btn.active {
+  border-color: rgba(16, 185, 129, 0.65);
+  background: rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+}
+
+.detail-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.rating-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.rating-btn {
+  border: 1px solid var(--bg-3);
+  border-radius: 8px;
+  min-height: 36px;
+  background: #101013;
+  color: var(--text-2);
+  font-weight: 700;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.rating-btn.active {
+  background: rgba(16, 185, 129, 0.2);
+  border-color: rgba(16, 185, 129, 0.65);
+  color: #6ee7b7;
+}
+
 .modal-root {
   position: fixed;
   inset: 0;
@@ -1448,6 +1835,24 @@ button {
     gap: 10px;
   }
 
+  .category-tile {
+    padding: 12px;
+  }
+
+  .category-title {
+    font-size: 1rem;
+  }
+
+  .category-desc {
+    font-size: 0.82rem;
+  }
+
+  .category-tile .hub-card-icon {
+    width: 50px;
+    height: 50px;
+    font-size: 1.25rem;
+  }
+
   .hub-card-title {
     font-size: 1rem;
   }
@@ -1475,6 +1880,35 @@ button {
 
   .word-actions {
     grid-template-columns: 1fr;
+  }
+
+  .control-grid,
+  .toggle-row,
+  .button-row,
+  .button-row.three,
+  .gallery-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .gallery-filter-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .music-pads {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .seq-row {
+    grid-template-columns: 52px repeat(8, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .seq-label {
+    font-size: 0.66rem;
   }
 
   .timer-slot {
@@ -1509,6 +1943,14 @@ button {
 
   const SCENES = {
     HUB: "hub",
+    GAMES_HUB: "games-hub",
+    CREATIVE_HUB: "creative-hub",
+    DESTRESS_HUB: "destress-hub",
+    PROFILE_HUB: "profile-hub",
+    MANDALA: "mandala",
+    SIMPLE_DRAW: "simple-draw",
+    MUSIC_CREATION: "music-creation",
+    GALLERY: "gallery",
     SNAKE: "snake",
     MATCHING: "matching",
     MATCHING_TWO: "matching-two",
@@ -1523,6 +1965,7 @@ button {
 
   const appState = {
     scene: SCENES.HUB,
+    galleryEntries: [],
     timerValue: 30,
     snakeHighScore: 0,
     snakeHighScoreDate: null,
@@ -1561,6 +2004,45 @@ button {
     render();
   }
 
+  function navigateToSceneFromEvent(event, buttonSelector = "button") {
+    const target = event.target;
+    if (!(target instanceof HTMLElement)) {
+      return;
+    }
+    const button = target.closest(buttonSelector);
+    if (!button) {
+      return;
+    }
+    const nextScene = button.getAttribute("data-scene");
+    if (nextScene) {
+      setScene(nextScene);
+    }
+  }
+
+  function bindSceneGridNavigation(containerSelector, buttonSelector = "button") {
+    const container = root.querySelector(containerSelector);
+    if (!container) {
+      return;
+    }
+    const onGridClick = (event) => navigateToSceneFromEvent(event, buttonSelector);
+    container.addEventListener("click", onGridClick);
+    registerCleanup(() => {
+      container.removeEventListener("click", onGridClick);
+    });
+  }
+
+  function bindBackNavigation(buttonSelector, targetScene) {
+    const backButton = root.querySelector(buttonSelector);
+    if (!backButton) {
+      return;
+    }
+    const onBackClick = () => setScene(targetScene);
+    backButton.addEventListener("click", onBackClick);
+    registerCleanup(() => {
+      backButton.removeEventListener("click", onBackClick);
+    });
+  }
+
   function escapeHtml(value) {
     return String(value ?? "")
       .replaceAll("&", "&amp;")
@@ -1587,6 +2069,82 @@ button {
     return new Date(isoString).toLocaleString();
   }
 
+  const GALLERY_STORAGE_KEY = "game-hub-creative-gallery-v1";
+
+  function normalizeGalleryEntry(raw) {
+    if (!raw || typeof raw !== "object") {
+      return null;
+    }
+    const imageDataUrl = typeof raw.imageDataUrl === "string" ? raw.imageDataUrl : "";
+    if (!imageDataUrl.startsWith("data:image/")) {
+      return null;
+    }
+    const moodValue = Number(raw.moodRating);
+    const moodRating = Number.isFinite(moodValue) && moodValue >= 1 && moodValue <= 5 ? Math.round(moodValue) : null;
+    return {
+      id: typeof raw.id === "string" ? raw.id : createId(),
+      activityType:
+        raw.activityType === "mandala"
+          ? "mandala"
+          : raw.activityType === "music-creation"
+            ? "music-creation"
+            : "simple-drawing",
+      timestamp: typeof raw.timestamp === "string" ? raw.timestamp : new Date().toISOString(),
+      imageDataUrl,
+      feelingNote: typeof raw.feelingNote === "string" ? raw.feelingNote : "",
+      moodRating
+    };
+  }
+
+  function loadGalleryEntriesFromStorage() {
+    try {
+      const raw = localStorage.getItem(GALLERY_STORAGE_KEY);
+      if (!raw) {
+        return [];
+      }
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) {
+        return [];
+      }
+      return parsed
+        .map((entry) => normalizeGalleryEntry(entry))
+        .filter(Boolean)
+        .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+    } catch (error) {
+      console.error("Failed to read gallery storage", error);
+      return [];
+    }
+  }
+
+  function persistGalleryEntries() {
+    try {
+      localStorage.setItem(GALLERY_STORAGE_KEY, JSON.stringify(appState.galleryEntries));
+    } catch (error) {
+      console.error("Failed to save gallery storage", error);
+    }
+  }
+
+  function addGalleryEntry(entry) {
+    appState.galleryEntries = [entry, ...appState.galleryEntries];
+    persistGalleryEntries();
+  }
+
+  function updateGalleryEntry(entryId, nextData) {
+    let updated = null;
+    appState.galleryEntries = appState.galleryEntries.map((entry) => {
+      if (entry.id !== entryId) {
+        return entry;
+      }
+      updated = {
+        ...entry,
+        ...nextData
+      };
+      return updated;
+    });
+    persistGalleryEntries();
+    return updated;
+  }
+
   function shuffle(array) {
     const clone = [...array];
     for (let i = clone.length - 1; i > 0; i -= 1) {
@@ -1609,6 +2167,21 @@ button {
       month: "short",
       day: "numeric"
     });
+  }
+
+  function renderRankRows(rows) {
+    return rows
+      .map(
+        (row, index) => `
+          <div class="rank-row compact">
+            <p class="rank-pos">${index + 1}</p>
+            <p class="rank-game">${row.label}</p>
+            <p class="rank-score">${row.score}</p>
+            <p class="rank-date">${formatRankDate(row.date)}</p>
+          </div>
+        `
+      )
+      .join("");
   }
 
   function updateBestStat(statKey, nextScore) {
@@ -1779,44 +2352,32 @@ button {
     };
   })();
 
+  const sceneRenderers = {
+    [SCENES.HUB]: () => renderHubScene(),
+    [SCENES.GAMES_HUB]: () => renderGamesHubScene(),
+    [SCENES.CREATIVE_HUB]: () => renderCreativeHubScene(),
+    [SCENES.DESTRESS_HUB]: () => renderDestressHubScene(),
+    [SCENES.PROFILE_HUB]: () => renderProfileHubScene(),
+    [SCENES.MANDALA]: () => renderMandalaScene(),
+    [SCENES.SIMPLE_DRAW]: () => renderSimpleDrawScene(),
+    [SCENES.MUSIC_CREATION]: () => renderMusicCreationScene(),
+    [SCENES.GALLERY]: () => renderGalleryScene(),
+    [SCENES.SNAKE]: () => renderSnakeScene(),
+    [SCENES.MATCHING]: () => renderMatchingScene(),
+    [SCENES.MATCHING_TWO]: () => renderMatchingTwoScene(),
+    [SCENES.PONG_VERTICAL]: () => renderPongVerticalScene(),
+    [SCENES.WORD_GENERATOR]: () => renderWordGeneratorScene(),
+    [SCENES.ODD_ONE_OUT]: () => renderOddOneOutScene(),
+    [SCENES.BREATHING]: () => renderBreathingScene(),
+    [SCENES.RELAXATION]: () => renderRelaxationScene(),
+    [SCENES.MOOD]: () => renderMoodScene(renderVersion),
+    [SCENES.DIARY]: () => renderDiaryScene(renderVersion)
+  };
+
   function render() {
     renderVersion += 1;
-    switch (appState.scene) {
-      case SCENES.SNAKE:
-        renderSnakeScene();
-        break;
-      case SCENES.MATCHING:
-        renderMatchingScene();
-        break;
-      case SCENES.MATCHING_TWO:
-        renderMatchingTwoScene();
-        break;
-      case SCENES.PONG_VERTICAL:
-        renderPongVerticalScene();
-        break;
-      case SCENES.WORD_GENERATOR:
-        renderWordGeneratorScene();
-        break;
-      case SCENES.ODD_ONE_OUT:
-        renderOddOneOutScene();
-        break;
-      case SCENES.BREATHING:
-        renderBreathingScene();
-        break;
-      case SCENES.RELAXATION:
-        renderRelaxationScene();
-        break;
-      case SCENES.MOOD:
-        renderMoodScene(renderVersion);
-        break;
-      case SCENES.DIARY:
-        renderDiaryScene(renderVersion);
-        break;
-      case SCENES.HUB:
-      default:
-        renderHubScene();
-        break;
-    }
+    const renderScene = sceneRenderers[appState.scene] || sceneRenderers[SCENES.HUB];
+    renderScene();
   }
 
   function renderHubScene() {
@@ -1831,141 +2392,37 @@ button {
           </header>
 
           <section class="hub-section">
-            <p class="section-label">Games</p>
-            <div class="timer-card">
-              <div class="timer-head">
-                <p class="timer-name">Game Timer</p>
-                <div class="timer-tabs" id="hub-timer-tabs">
-                  <button class="timer-tab active" data-tab="timer">Timer</button>
-                  <button class="timer-tab" data-tab="ranking">Ranking</button>
-                </div>
-              </div>
-              <div class="timer-pane" id="hub-pane-timer">
-                <p class="timer-value" id="hub-timer-value">${formatDuration(appState.timerValue)}</p>
-                <div class="timer-blanks" id="hub-timer-blanks" aria-label="Timer entry MMSS">
-                  <span class="timer-slot" data-slot="0">_</span>
-                  <span class="timer-slot" data-slot="1">_</span>
-                  <span class="timer-colon">:</span>
-                  <span class="timer-slot" data-slot="2">_</span>
-                  <span class="timer-slot" data-slot="3">_</span>
-                </div>
-              </div>
-              <div class="timer-pane hidden" id="hub-pane-ranking">
-                <div class="rank-panel compact">
-                  ${getRankingRows()
-                    .map(
-                      (row, index) => `
-                        <div class="rank-row compact">
-                          <p class="rank-pos">${index + 1}</p>
-                          <p class="rank-game">${row.label}</p>
-                          <p class="rank-score">${row.score}</p>
-                          <p class="rank-date">${formatRankDate(row.date)}</p>
-                        </div>
-                      `
-                    )
-                    .join("")}
-                </div>
-              </div>
-            </div>
-
-            <div class="card-grid">
-              <button class="hub-card" data-scene="${SCENES.MATCHING}">
-                <span class="hub-card-icon purple">OO</span>
-                <span>
-                  <p class="hub-card-title">Memory Match</p>
-                  <p class="hub-card-desc">Recall where the green tiles were shown.</p>
-                </span>
+            <p class="section-label">Categories</p>
+            <div class="category-grid">
+              <button class="category-tile" data-scene="${SCENES.GAMES_HUB}">
+                <span class="hub-card-icon emerald">🎮</span>
+                <p class="category-title">Games</p>
+                <p class="category-desc">Set timer, view ranking, and launch game activities.</p>
                 <span class="hub-card-arrow">></span>
               </button>
-
-              <button class="hub-card" data-scene="${SCENES.MATCHING_TWO}">
-                <span class="hub-card-icon purple">M2</span>
-                <span>
-                  <p class="hub-card-title">Memory Match II</p>
-                  <p class="hub-card-desc">Same memory challenge, with distractions.</p>
-                </span>
+              <button class="category-tile" data-scene="${SCENES.CREATIVE_HUB}">
+                <span class="hub-card-icon rose">🎨</span>
+                <p class="category-title">Creative / Expressive</p>
+                <p class="category-desc">Mandala, drawing, music composition, and gallery.</p>
                 <span class="hub-card-arrow">></span>
               </button>
-
-              <button class="hub-card" data-scene="${SCENES.PONG_VERTICAL}">
-                <span class="hub-card-icon emerald">PG</span>
-                <span>
-                  <p class="hub-card-title">Vertical Pong</p>
-                  <p class="hub-card-desc">Top vs bottom paddles in a vertical rally.</p>
-                </span>
-                <span class="hub-card-arrow">></span>
-              </button>
-
-              <button class="hub-card" data-scene="${SCENES.WORD_GENERATOR}">
-                <span class="hub-card-icon blue">WG</span>
-                <span>
-                  <p class="hub-card-title">Random Word Generator</p>
-                  <p class="hub-card-desc">Category words for pictionary, charades, and guess-who play.</p>
-                </span>
-                <span class="hub-card-arrow">></span>
-              </button>
-
-              <button class="hub-card" data-scene="${SCENES.ODD_ONE_OUT}">
-                <span class="hub-card-icon purple">OO</span>
-                <span>
-                  <p class="hub-card-title">Odd-One-Out</p>
-                  <p class="hub-card-desc">Find the different emoji in the square grid.</p>
-                </span>
-                <span class="hub-card-arrow">></span>
-              </button>
-
-              <button class="hub-card" data-scene="${SCENES.SNAKE}">
-                <span class="hub-card-icon emerald">SN</span>
-                <span>
-                  <p class="hub-card-title">Snake Classic</p>
-                  <p class="hub-card-desc">Eat food, grow longer, avoid collisions.</p>
-                </span>
-                <span class="hub-card-arrow">></span>
-              </button>
-
-            </div>
-          </section>
-
-          <section class="hub-section">
-            <p class="section-label">Destress</p>
-            <div class="card-grid">
-              <button class="hub-card" data-scene="${SCENES.BREATHING}">
-                <span class="hub-card-icon blue">BR</span>
-                <span>
-                  <p class="hub-card-title">Box Breathing</p>
-                  <p class="hub-card-desc">Guided 4x4 breathing cycle.</p>
-                </span>
-                <span class="hub-card-arrow">></span>
-              </button>
-
-              <button class="hub-card" data-scene="${SCENES.RELAXATION}">
-                <span class="hub-card-icon rose">PMR</span>
-                <span>
-                  <p class="hub-card-title">Muscle Relaxation</p>
-                  <p class="hub-card-desc">Follow a guided PMR session video.</p>
-                </span>
+              <button class="category-tile" data-scene="${SCENES.DESTRESS_HUB}">
+                <span class="hub-card-icon blue">🌿</span>
+                <p class="category-title">Destress</p>
+                <p class="category-desc">Box breathing and muscle relaxation tools.</p>
                 <span class="hub-card-arrow">></span>
               </button>
             </div>
           </section>
 
-          <section class="hub-section">
-            <p class="section-label">Insights</p>
+          <section class="hub-section home-profile-card">
+            <p class="section-label">My Profile</p>
             <div class="card-grid">
-              <button class="hub-card" data-scene="${SCENES.DIARY}">
-                <span class="hub-card-icon blue">RF</span>
+              <button class="hub-card" data-scene="${SCENES.PROFILE_HUB}">
+                <span class="hub-card-icon purple">👤</span>
                 <span>
-                  <p class="hub-card-title">Reflection Diary</p>
-                  <p class="hub-card-desc">Review strategy reflections from games.</p>
-                </span>
-                <span class="hub-card-arrow">></span>
-              </button>
-
-              <button class="hub-card" data-scene="${SCENES.MOOD}">
-                <span class="hub-card-icon rose">MD</span>
-                <span>
-                  <p class="hub-card-title">Mood Tracker</p>
-                  <p class="hub-card-desc">Log mood entries and view trend lines.</p>
+                  <p class="hub-card-title">Overview Dashboard</p>
+                  <p class="hub-card-desc">View game performance, gallery activity, and mood tracking in one place.</p>
                 </span>
                 <span class="hub-card-arrow">></span>
               </button>
@@ -1979,89 +2436,8 @@ button {
       </section>
     `;
 
-    const timerValueEl = root.querySelector("#hub-timer-value");
-    const timerSlotsEl = root.querySelectorAll("#hub-timer-blanks .timer-slot");
-    const timerBlanksEl = root.querySelector("#hub-timer-blanks");
-    const timerTabsEl = root.querySelector("#hub-timer-tabs");
-    const timerPaneEl = root.querySelector("#hub-pane-timer");
-    const rankingPaneEl = root.querySelector("#hub-pane-ranking");
-    const cards = root.querySelectorAll(".hub-card");
+    const cards = root.querySelectorAll(".category-tile, .home-profile-card .hub-card");
     const guideButton = root.querySelector("#hub-guide-btn");
-    let timerEntry = "";
-
-    const applyTimer = (nextValue) => {
-      const clamped = Math.max(10, Math.min(1800, Math.round(nextValue)));
-      appState.timerValue = clamped;
-      if (timerValueEl) {
-        timerValueEl.textContent = formatDuration(appState.timerValue);
-      }
-      DB.setSetting("timerValue", appState.timerValue).catch((error) => {
-        console.error("Failed to save timer setting", error);
-      });
-    };
-
-    function parseTimerEntry(rawDigits) {
-      if (!rawDigits) {
-        return null;
-      }
-      const padded = rawDigits.padStart(4, "0");
-      const mins = Number(padded.slice(0, 2));
-      const secs = Number(padded.slice(2));
-      if (secs > 59) {
-        return null;
-      }
-      const total = mins * 60 + secs;
-      if (total < 10 || total > 1800) {
-        return null;
-      }
-      return total;
-    }
-
-    function renderTimerEntry() {
-      const padded = timerEntry.padEnd(4, "_");
-      timerSlotsEl.forEach((slot, idx) => {
-        slot.textContent = padded[idx] || "_";
-      });
-    }
-
-    const applyFromEntry = () => {
-      const parsed = parseTimerEntry(timerEntry);
-      if (parsed === null) {
-        return;
-      }
-      applyTimer(parsed);
-      timerEntry = "";
-      renderTimerEntry();
-    };
-
-    timerBlanksEl?.addEventListener("click", () => {
-      const raw = window.prompt("Enter timer as MMSS (example: 0330 for 3m 30s):", "");
-      if (raw === null) {
-        return;
-      }
-      timerEntry = raw.replace(/\D/g, "").slice(0, 4);
-      renderTimerEntry();
-      applyFromEntry();
-    });
-    renderTimerEntry();
-
-    timerTabsEl?.addEventListener("click", (event) => {
-      const target = event.target;
-      if (!(target instanceof HTMLElement)) {
-        return;
-      }
-      const tab = target.closest(".timer-tab");
-      if (!tab) {
-        return;
-      }
-      const mode = tab.getAttribute("data-tab");
-      timerTabsEl.querySelectorAll(".timer-tab").forEach((el) => {
-        el.classList.toggle("active", el === tab);
-      });
-      const showTimer = mode !== "ranking";
-      timerPaneEl?.classList.toggle("hidden", !showTimer);
-      rankingPaneEl?.classList.toggle("hidden", showTimer);
-    });
 
     cards.forEach((card) => {
       card.addEventListener("click", () => {
@@ -2075,11 +2451,10 @@ button {
     let guideModal = null;
     let guideStep = 0;
     const guideSteps = [
-      { selector: "#hub-timer-blanks", title: "Set Game Time", copy: "Tap this MM:SS area and enter MMSS (example: 0330)." },
-      { selector: "#hub-timer-tabs", title: "Switch Tabs", copy: "Timer tab sets duration. Ranking tab shows top scores and dates." },
-      { selector: ".hub-section:nth-of-type(1) .card-grid", title: "Games Area", copy: "Pick any game card here to launch it. All games use the timer you set." },
-      { selector: ".hub-section:nth-of-type(2)", title: "Destress Area", copy: "Quick calming tools are grouped in this section." },
-      { selector: ".hub-section:nth-of-type(3)", title: "Insights Area", copy: "Mood tracking and reflection diary are available here." },
+      { selector: ".category-grid .category-tile:nth-of-type(1)", title: "Games", copy: "Open Game Arcade for timer, ranking, and all game activities." },
+      { selector: ".category-grid .category-tile:nth-of-type(2)", title: "Creative / Expressive", copy: "Art and music activities plus gallery are grouped here." },
+      { selector: ".category-grid .category-tile:nth-of-type(3)", title: "Destress", copy: "Quick calming tools are grouped in this category." },
+      { selector: ".home-profile-card .hub-card", title: "My Profile", copy: "Open your overview dashboard for game stats, gallery activity, and mood tools." },
       { selector: ".hub-help-btn", title: "Guide Access", copy: "Use this button anytime to reopen the guided walkthrough." }
     ];
 
@@ -3239,6 +3614,1521 @@ button {
     });
   }
 
+  function renderGamesHubScene() {
+    root.innerHTML = `
+      <section class="screen">
+        <div class="compact-inner">
+          <div class="header-row">
+            <button class="chip-button" id="games-back" aria-label="Back to hub"><</button>
+            <h1 class="title">Game Arcade</h1>
+            <div style="width:40px"></div>
+          </div>
+          <div class="timer-card">
+            <div class="timer-head">
+              <p class="timer-name">Game Timer</p>
+              <div class="timer-tabs" id="games-timer-tabs">
+                <button class="timer-tab active" data-tab="timer">Timer</button>
+                <button class="timer-tab" data-tab="ranking">Ranking</button>
+              </div>
+            </div>
+            <div class="timer-pane" id="games-pane-timer">
+              <p class="timer-value" id="games-timer-value">${formatDuration(appState.timerValue)}</p>
+              <input id="games-timer-range" class="size-input" type="range" min="10" max="1800" step="10" value="${appState.timerValue}" aria-label="Game timer slider">
+              <p class="timer-hint">Slide the dot to set game duration.</p>
+            </div>
+            <div class="timer-pane hidden" id="games-pane-ranking">
+              <div class="rank-panel compact">
+                ${renderRankRows(getRankingRows())}
+              </div>
+            </div>
+          </div>
+          <div class="card-grid" id="games-grid">
+            <button class="hub-card" data-scene="${SCENES.MATCHING}">
+              <span class="hub-card-icon purple">MM</span>
+              <span>
+                <p class="hub-card-title">Memory Match</p>
+                <p class="hub-card-desc">Recall where the green tiles were shown.</p>
+              </span>
+              <span class="hub-card-arrow">></span>
+            </button>
+
+            <button class="hub-card" data-scene="${SCENES.MATCHING_TWO}">
+              <span class="hub-card-icon purple">M2</span>
+              <span>
+                <p class="hub-card-title">Memory Match II</p>
+                <p class="hub-card-desc">Same memory challenge, with distractions.</p>
+              </span>
+              <span class="hub-card-arrow">></span>
+            </button>
+
+            <button class="hub-card" data-scene="${SCENES.PONG_VERTICAL}">
+              <span class="hub-card-icon emerald">PG</span>
+              <span>
+                <p class="hub-card-title">Vertical Pong</p>
+                <p class="hub-card-desc">Top vs bottom paddles in a vertical rally.</p>
+              </span>
+              <span class="hub-card-arrow">></span>
+            </button>
+
+            <button class="hub-card" data-scene="${SCENES.WORD_GENERATOR}">
+              <span class="hub-card-icon blue">WG</span>
+              <span>
+                <p class="hub-card-title">Random Word Generator</p>
+                <p class="hub-card-desc">Category words for pictionary, charades, and guess-who play.</p>
+              </span>
+              <span class="hub-card-arrow">></span>
+            </button>
+
+            <button class="hub-card" data-scene="${SCENES.ODD_ONE_OUT}">
+              <span class="hub-card-icon purple">OO</span>
+              <span>
+                <p class="hub-card-title">Odd-One-Out</p>
+                <p class="hub-card-desc">Find the different emoji in the square grid.</p>
+              </span>
+              <span class="hub-card-arrow">></span>
+            </button>
+
+            <button class="hub-card" data-scene="${SCENES.SNAKE}">
+              <span class="hub-card-icon emerald">SN</span>
+              <span>
+                <p class="hub-card-title">Snake Classic</p>
+                <p class="hub-card-desc">Eat food, grow longer, avoid collisions.</p>
+              </span>
+              <span class="hub-card-arrow">></span>
+            </button>
+          </div>
+          <p class="center-copy">Set game duration or view ranking, then start any game below.</p>
+        </div>
+      </section>
+    `;
+
+    const timerValueEl = root.querySelector("#games-timer-value");
+    const timerRangeEl = root.querySelector("#games-timer-range");
+    const timerTabsEl = root.querySelector("#games-timer-tabs");
+    const timerPaneEl = root.querySelector("#games-pane-timer");
+    const rankingPaneEl = root.querySelector("#games-pane-ranking");
+
+    const applyTimer = (nextValue) => {
+      const clamped = Math.max(10, Math.min(1800, Math.round(nextValue)));
+      appState.timerValue = clamped;
+      if (timerValueEl) {
+        timerValueEl.textContent = formatDuration(appState.timerValue);
+      }
+      DB.setSetting("timerValue", appState.timerValue).catch((error) => {
+        console.error("Failed to save timer setting", error);
+      });
+    };
+
+    const onTimerRangeInput = (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLInputElement)) {
+        return;
+      }
+      applyTimer(Number(target.value) || appState.timerValue);
+    };
+    timerRangeEl?.addEventListener("input", onTimerRangeInput);
+
+    timerTabsEl?.addEventListener("click", (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) {
+        return;
+      }
+      const tab = target.closest(".timer-tab");
+      if (!tab) {
+        return;
+      }
+      const mode = tab.getAttribute("data-tab");
+      timerTabsEl.querySelectorAll(".timer-tab").forEach((el) => {
+        el.classList.toggle("active", el === tab);
+      });
+      const showTimer = mode !== "ranking";
+      timerPaneEl?.classList.toggle("hidden", !showTimer);
+      rankingPaneEl?.classList.toggle("hidden", showTimer);
+    });
+
+    bindBackNavigation("#games-back", SCENES.HUB);
+    bindSceneGridNavigation("#games-grid");
+    registerCleanup(() => {
+      timerRangeEl?.removeEventListener("input", onTimerRangeInput);
+    });
+  }
+
+  function renderDestressHubScene() {
+    root.innerHTML = `
+      <section class="screen">
+        <div class="compact-inner">
+          <div class="header-row">
+            <button class="chip-button" id="destress-back" aria-label="Back to hub"><</button>
+            <h1 class="title">Destress</h1>
+            <div style="width:40px"></div>
+          </div>
+          <div class="card-grid" id="destress-grid">
+            <button class="hub-card" data-scene="${SCENES.BREATHING}">
+              <span class="hub-card-icon blue">BR</span>
+              <span>
+                <p class="hub-card-title">Box Breathing</p>
+                <p class="hub-card-desc">Guided 4x4 breathing cycle.</p>
+              </span>
+              <span class="hub-card-arrow">></span>
+            </button>
+            <button class="hub-card" data-scene="${SCENES.RELAXATION}">
+              <span class="hub-card-icon rose">PMR</span>
+              <span>
+                <p class="hub-card-title">Muscle Relaxation</p>
+                <p class="hub-card-desc">Follow a guided PMR session video.</p>
+              </span>
+              <span class="hub-card-arrow">></span>
+            </button>
+          </div>
+        </div>
+      </section>
+    `;
+
+    bindBackNavigation("#destress-back", SCENES.HUB);
+    bindSceneGridNavigation("#destress-grid");
+  }
+
+  function renderProfileHubScene() {
+    const rankingRows = getRankingRows();
+    const galleryTotal = appState.galleryEntries.length;
+    const galleryByType = appState.galleryEntries.reduce(
+      (acc, entry) => {
+        if (entry.activityType === "mandala") {
+          acc.mandala += 1;
+        } else if (entry.activityType === "music-creation") {
+          acc.music += 1;
+        } else {
+          acc.simple += 1;
+        }
+        return acc;
+      },
+      { mandala: 0, simple: 0, music: 0 }
+    );
+
+    root.innerHTML = `
+      <section class="screen">
+        <div class="screen-inner" style="max-width:860px">
+          <div class="header-row">
+            <button class="chip-button" id="profile-back" aria-label="Back to hub"><</button>
+            <h1 class="title">My Profile</h1>
+            <div style="width:40px"></div>
+          </div>
+
+          <div class="stats-row">
+            <article class="stat-box">
+              <p class="stat-label">Gallery Total</p>
+              <p class="stat-value">${galleryTotal}</p>
+            </article>
+            <article class="stat-box">
+              <p class="stat-label">Mandala</p>
+              <p class="stat-value">${galleryByType.mandala}</p>
+            </article>
+            <article class="stat-box">
+              <p class="stat-label">Simple Draw</p>
+              <p class="stat-value">${galleryByType.simple}</p>
+            </article>
+          </div>
+
+          <div class="stats-row two" style="margin-top:-2px">
+            <article class="stat-box">
+              <p class="stat-label">Music</p>
+              <p class="stat-value">${galleryByType.music}</p>
+            </article>
+            <article class="stat-box">
+              <p class="stat-label">Top Game Score</p>
+              <p class="stat-value">${rankingRows[0] ? rankingRows[0].score : 0}</p>
+            </article>
+          </div>
+
+          <section class="timer-card" style="margin-bottom:12px">
+            <div class="timer-head">
+              <p class="timer-name">Game Performance Ranking</p>
+            </div>
+            <div class="rank-panel compact">
+              ${renderRankRows(rankingRows)}
+            </div>
+          </section>
+
+          <div class="card-grid" id="profile-grid">
+            <button class="hub-card" data-scene="${SCENES.GALLERY}">
+              <span class="hub-card-icon amber">GL</span>
+              <span>
+                <p class="hub-card-title">My Gallery</p>
+                <p class="hub-card-desc">Review saved artwork and music compositions.</p>
+              </span>
+              <span class="hub-card-arrow">></span>
+            </button>
+            <button class="hub-card" data-scene="${SCENES.DIARY}">
+              <span class="hub-card-icon blue">RF</span>
+              <span>
+                <p class="hub-card-title">Reflection Diary</p>
+                <p class="hub-card-desc">Review strategy reflections from games.</p>
+              </span>
+              <span class="hub-card-arrow">></span>
+            </button>
+            <button class="hub-card" data-scene="${SCENES.MOOD}">
+              <span class="hub-card-icon rose">MD</span>
+              <span>
+                <p class="hub-card-title">Mood Tracker</p>
+                <p class="hub-card-desc">Log mood entries and view trend lines.</p>
+              </span>
+              <span class="hub-card-arrow">></span>
+            </button>
+          </div>
+        </div>
+      </section>
+    `;
+
+    bindBackNavigation("#profile-back", SCENES.HUB);
+    bindSceneGridNavigation("#profile-grid");
+  }
+
+  function renderCreativeHubScene() {
+    root.innerHTML = `
+      <section class="screen">
+        <div class="compact-inner">
+          <div class="header-row">
+            <button class="chip-button" id="creative-back" aria-label="Back to hub"><</button>
+            <h1 class="title">Creative / Expressive</h1>
+            <div style="width:40px"></div>
+          </div>
+          <div class="creative-grid" id="creative-grid">
+            <button class="creative-card" data-scene="${SCENES.MANDALA}">
+              <h2 class="creative-card-title">Mandala Creation</h2>
+              <p class="creative-card-copy">12-slice radial drawing with mirrored strokes.</p>
+            </button>
+            <button class="creative-card" data-scene="${SCENES.SIMPLE_DRAW}">
+              <h2 class="creative-card-title">Simple Drawing Tools</h2>
+              <p class="creative-card-copy">Free-draw canvas with prompts and trace references.</p>
+            </button>
+            <button class="creative-card" data-scene="${SCENES.MUSIC_CREATION}">
+              <h2 class="creative-card-title">Music Creation / Composition</h2>
+              <p class="creative-card-copy">Tap pads, build an 8-step pattern, and save your composition.</p>
+            </button>
+            <button class="creative-card" data-action="placeholder">
+              <h2 class="creative-card-title">- - -</h2>
+              <p class="creative-card-copy">Reserved for future creative activities.</p>
+            </button>
+            <button class="creative-card gallery-launch" data-scene="${SCENES.GALLERY}">
+              <h2 class="creative-card-title">My Gallery</h2>
+              <p class="creative-card-copy">Saved artworks + reflection notes and mood ratings.</p>
+            </button>
+          </div>
+        </div>
+      </section>
+    `;
+
+    bindBackNavigation("#creative-back", SCENES.HUB);
+    bindSceneGridNavigation("#creative-grid");
+  }
+
+  function renderMusicCreationScene() {
+    root.innerHTML = `
+      <section class="screen">
+        <div class="compact-inner">
+          <div class="header-row">
+            <button class="chip-button" id="music-back" aria-label="Back to creative hub"><</button>
+            <h1 class="title">Music Creation / Composition</h1>
+            <div style="width:40px"></div>
+          </div>
+
+          <div class="music-shell">
+            <div class="music-pads" id="music-pads"></div>
+            <div class="seq-grid" id="music-seq"></div>
+
+            <div class="drawing-controls">
+              <div class="control-grid">
+                <div class="control-item">
+                  <label for="music-tempo">Tempo</label>
+                  <input id="music-tempo" class="size-input" type="range" min="60" max="160" value="100">
+                </div>
+                <div class="control-item">
+                  <label>Current BPM</label>
+                  <p id="music-bpm" style="margin:6px 0 0; font-family:'JetBrains Mono', monospace;">100</p>
+                </div>
+              </div>
+              <div class="button-row three">
+                <button class="mini-btn" id="music-play">Play</button>
+                <button class="mini-btn" id="music-clear">Clear</button>
+                <button class="mini-btn gallery-btn" id="music-save">Save</button>
+              </div>
+              <button class="dark-btn full-btn" id="music-tour">Quick Tour</button>
+            </div>
+          </div>
+          <p class="center-copy" id="music-status">Tap pads to audition sounds. Tap sequencer tiles to compose.</p>
+        </div>
+      </section>
+    `;
+
+    const backButton = root.querySelector("#music-back");
+    const padsEl = root.querySelector("#music-pads");
+    const seqEl = root.querySelector("#music-seq");
+    const tempoInput = root.querySelector("#music-tempo");
+    const bpmEl = root.querySelector("#music-bpm");
+    const playButton = root.querySelector("#music-play");
+    const clearButton = root.querySelector("#music-clear");
+    const saveButton = root.querySelector("#music-save");
+    const tourButton = root.querySelector("#music-tour");
+    const statusEl = root.querySelector("#music-status");
+
+    const voices = [
+      { key: "kick", label: "Kick", type: "sine", freq: 82 },
+      { key: "snare", label: "Snare", type: "triangle", freq: 230 },
+      { key: "hat", label: "Hat", type: "square", freq: 760 },
+      { key: "clap", label: "Clap", type: "square", freq: 520 },
+      { key: "tom", label: "Tom", type: "triangle", freq: 145 },
+      { key: "chime", label: "Chime", type: "sine", freq: 610 },
+      { key: "bass", label: "Bass", type: "sawtooth", freq: 120 },
+      { key: "lead", label: "Lead", type: "sawtooth", freq: 470 }
+    ];
+    const steps = 8;
+    const pattern = voices.map(() => Array.from({ length: steps }, () => false));
+    let bpm = 100;
+    let currentStep = -1;
+    let isPlaying = false;
+    let loopId = null;
+    let audioCtx = null;
+    let tourModal = null;
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) {
+          return null;
+        }
+        audioCtx = new Ctx();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playVoice(voice, durationSec = 0.12) {
+      const ctx = ensureAudioContext();
+      if (!ctx) {
+        return;
+      }
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = voice.type;
+      osc.frequency.setValueAtTime(voice.freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.24, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + durationSec + 0.01);
+    }
+
+    function renderPads() {
+      if (!padsEl) {
+        return;
+      }
+      padsEl.innerHTML = voices
+        .map((voice, index) => `<button class="music-pad" data-voice="${index}">${escapeHtml(voice.label)}</button>`)
+        .join("");
+    }
+
+    function renderSequencer() {
+      if (!seqEl) {
+        return;
+      }
+      seqEl.innerHTML = voices
+        .map(
+          (voice, rowIndex) => `
+            <div class="seq-row" data-row="${rowIndex}">
+              <span class="seq-label">${escapeHtml(voice.label)}</span>
+              ${pattern[rowIndex]
+                .map(
+                  (isOn, stepIndex) =>
+                    `<button class="seq-step ${isOn ? "on" : ""} ${currentStep === stepIndex ? "current" : ""}" data-row="${rowIndex}" data-step="${stepIndex}" aria-label="${escapeHtml(voice.label)} step ${stepIndex + 1}"></button>`
+                )
+                .join("")}
+            </div>
+          `
+        )
+        .join("");
+    }
+
+    function updatePlayButton() {
+      if (playButton) {
+        playButton.textContent = isPlaying ? "Stop" : "Play";
+        playButton.classList.toggle("active", isPlaying);
+      }
+    }
+
+    function stepLoop() {
+      currentStep = (currentStep + 1) % steps;
+      voices.forEach((voice, rowIndex) => {
+        if (pattern[rowIndex][currentStep]) {
+          playVoice(voice);
+        }
+      });
+      renderSequencer();
+    }
+
+    function stopLoop() {
+      if (loopId !== null) {
+        clearInterval(loopId);
+        loopId = null;
+      }
+      isPlaying = false;
+      currentStep = -1;
+      updatePlayButton();
+      renderSequencer();
+    }
+
+    function startLoop() {
+      stopLoop();
+      isPlaying = true;
+      updatePlayButton();
+      stepLoop();
+      const intervalMs = Math.max(80, Math.round((60 / bpm) * 1000 * 0.5));
+      loopId = window.setInterval(stepLoop, intervalMs);
+    }
+
+    function buildMusicThumbnail() {
+      const thumbnail = document.createElement("canvas");
+      thumbnail.width = 320;
+      thumbnail.height = 180;
+      const ctx = thumbnail.getContext("2d");
+      if (!ctx) {
+        return "";
+      }
+      ctx.fillStyle = "#0f0f12";
+      ctx.fillRect(0, 0, thumbnail.width, thumbnail.height);
+      const rowH = (thumbnail.height - 30) / Math.max(voices.length, 1);
+      const colW = 30;
+      for (let row = 0; row < voices.length; row += 1) {
+        for (let step = 0; step < steps; step += 1) {
+          const x = 52 + step * colW;
+          const y = 20 + row * rowH;
+          ctx.fillStyle = pattern[row][step] ? "#38bdf8" : "#1f2937";
+          ctx.fillRect(x, y, 24, Math.max(12, rowH - 6));
+        }
+      }
+      ctx.fillStyle = "#d4d4d8";
+      ctx.font = "12px sans-serif";
+      ctx.fillText(`Music ${bpm} BPM`, 14, 16);
+      return thumbnail.toDataURL("image/png");
+    }
+
+    function openTour() {
+      if (tourModal) {
+        tourModal.remove();
+        tourModal = null;
+      }
+
+      const stepsData = [
+        { title: "Tap Any Sound Pad", copy: "Top pads preview each sound instantly." },
+        { title: "Build a Pattern", copy: "Tap tiles across rows to place beats in 8 steps." },
+        { title: "Play the Loop", copy: "Use Play to loop continuously and adjust tempo." },
+        { title: "Save Composition", copy: "Tap Save to add this music pattern into My Gallery." }
+      ];
+      let stepIndex = 0;
+      tourModal = document.createElement("div");
+      tourModal.className = "guide-overlay";
+      document.body.appendChild(tourModal);
+
+      function renderTourStep() {
+        const item = stepsData[stepIndex];
+        tourModal.innerHTML = `
+          <section class="guide-card">
+            <p class="tour-step">Step ${stepIndex + 1}/${stepsData.length}</p>
+            <h3 class="guide-title">${escapeHtml(item.title)}</h3>
+            <p class="guide-copy">${escapeHtml(item.copy)}</p>
+            <div class="tour-actions" style="margin-top:12px">
+              <button class="dark-btn" data-tour="close">Close</button>
+              <button class="dark-btn" data-tour="prev" ${stepIndex === 0 ? "disabled" : ""}>Back</button>
+              <button class="soft-btn" data-tour="next">${stepIndex === stepsData.length - 1 ? "Done" : "Next"}</button>
+            </div>
+          </section>
+        `;
+      }
+
+      const onTourClick = (event) => {
+        const target = event.target;
+        if (!(target instanceof HTMLElement)) {
+          return;
+        }
+        const button = target.closest("button[data-tour]");
+        if (!button) {
+          return;
+        }
+        const action = button.getAttribute("data-tour");
+        if (action === "close") {
+          tourModal?.remove();
+          tourModal = null;
+          return;
+        }
+        if (action === "prev") {
+          stepIndex = Math.max(0, stepIndex - 1);
+          renderTourStep();
+          return;
+        }
+        if (action === "next") {
+          if (stepIndex >= stepsData.length - 1) {
+            tourModal?.remove();
+            tourModal = null;
+            return;
+          }
+          stepIndex += 1;
+          renderTourStep();
+        }
+      };
+
+      tourModal.addEventListener("click", onTourClick);
+      renderTourStep();
+    }
+
+    const onPadsClick = (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) {
+        return;
+      }
+      const button = target.closest("button");
+      if (!button) {
+        return;
+      }
+      const voiceIndex = Number(button.getAttribute("data-voice"));
+      if (Number.isNaN(voiceIndex) || voiceIndex < 0 || voiceIndex >= voices.length) {
+        return;
+      }
+      playVoice(voices[voiceIndex]);
+    };
+
+    const onSeqClick = (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) {
+        return;
+      }
+      const button = target.closest("button");
+      if (!button) {
+        return;
+      }
+      const row = Number(button.getAttribute("data-row"));
+      const step = Number(button.getAttribute("data-step"));
+      if (Number.isNaN(row) || Number.isNaN(step)) {
+        return;
+      }
+      pattern[row][step] = !pattern[row][step];
+      if (pattern[row][step]) {
+        playVoice(voices[row], 0.1);
+      }
+      renderSequencer();
+    };
+
+    const onTempoInput = (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLInputElement)) {
+        return;
+      }
+      bpm = Number(target.value) || 100;
+      if (bpmEl) {
+        bpmEl.textContent = String(bpm);
+      }
+      if (isPlaying) {
+        startLoop();
+      }
+    };
+
+    const onPlay = () => {
+      if (isPlaying) {
+        stopLoop();
+        if (statusEl) {
+          statusEl.textContent = "Playback stopped.";
+        }
+      } else {
+        startLoop();
+        if (statusEl) {
+          statusEl.textContent = "Playback started.";
+        }
+      }
+    };
+
+    const onClear = () => {
+      for (let row = 0; row < voices.length; row += 1) {
+        for (let step = 0; step < steps; step += 1) {
+          pattern[row][step] = false;
+        }
+      }
+      renderSequencer();
+      if (statusEl) {
+        statusEl.textContent = "Pattern cleared.";
+      }
+    };
+
+    const onSave = () => {
+      const imageDataUrl = buildMusicThumbnail();
+      if (!imageDataUrl) {
+        return;
+      }
+      addGalleryEntry({
+        id: createId(),
+        activityType: "music-creation",
+        timestamp: new Date().toISOString(),
+        imageDataUrl,
+        feelingNote: `Tempo ${bpm} BPM`,
+        moodRating: null
+      });
+      if (statusEl) {
+        statusEl.textContent = "Composition saved to My Gallery.";
+      }
+    };
+
+    const onTour = () => openTour();
+
+    renderPads();
+    renderSequencer();
+    updatePlayButton();
+    if (bpmEl) {
+      bpmEl.textContent = String(bpm);
+    }
+
+    backButton?.addEventListener("click", () => setScene(SCENES.CREATIVE_HUB));
+    padsEl?.addEventListener("click", onPadsClick);
+    seqEl?.addEventListener("click", onSeqClick);
+    tempoInput?.addEventListener("input", onTempoInput);
+    playButton?.addEventListener("click", onPlay);
+    clearButton?.addEventListener("click", onClear);
+    saveButton?.addEventListener("click", onSave);
+    tourButton?.addEventListener("click", onTour);
+
+    DB.getSetting("musicTourSeen", false)
+      .then((seen) => {
+        if (!seen && appState.scene === SCENES.MUSIC_CREATION) {
+          openTour();
+          DB.setSetting("musicTourSeen", true).catch(() => {});
+        }
+      })
+      .catch(() => {});
+
+    registerCleanup(() => {
+      stopLoop();
+      tourModal?.remove();
+      tourModal = null;
+      padsEl?.removeEventListener("click", onPadsClick);
+      seqEl?.removeEventListener("click", onSeqClick);
+      tempoInput?.removeEventListener("input", onTempoInput);
+      playButton?.removeEventListener("click", onPlay);
+      clearButton?.removeEventListener("click", onClear);
+      saveButton?.removeEventListener("click", onSave);
+      tourButton?.removeEventListener("click", onTour);
+    });
+  }
+
+  function renderMandalaScene() {
+    root.innerHTML = `
+      <section class="screen">
+        <div class="compact-inner">
+          <div class="header-row">
+            <button class="chip-button" id="mandala-back" aria-label="Back to creative hub"><</button>
+            <h1 class="title">Mandala Creation</h1>
+            <div style="width:40px"></div>
+          </div>
+
+          <div class="canvas-shell">
+            <div class="canvas-stack">
+              <canvas id="mandala-canvas" class="draw-canvas" width="720" height="720"></canvas>
+              <canvas id="mandala-guide" class="guide-canvas" width="720" height="720" aria-hidden="true"></canvas>
+            </div>
+            <div class="drawing-controls">
+              <div class="toggle-row" id="mandala-mode">
+                <button class="mini-btn active" data-mode="draw">Draw Mode</button>
+                <button class="mini-btn" data-mode="color">Color Mode</button>
+              </div>
+              <div class="control-grid">
+                <div class="control-item">
+                  <label for="mandala-size">Brush Size</label>
+                  <input id="mandala-size" class="size-input" type="range" min="1" max="30" value="4">
+                </div>
+                <div class="control-item">
+                  <label for="mandala-color">Color</label>
+                  <input id="mandala-color" class="color-input" type="color" value="#10b981">
+                </div>
+              </div>
+              <div class="button-row three">
+                <button class="mini-btn" id="mandala-clear">Clear</button>
+                <button class="mini-btn" id="mandala-save">Save</button>
+                <button class="mini-btn gallery-btn" id="mandala-gallery">My Gallery</button>
+              </div>
+            </div>
+          </div>
+          <p class="center-copy" id="mandala-status">Draw in one slice. Strokes mirror into 12 slices. Color mode fills only where tapped.</p>
+        </div>
+      </section>
+    `;
+
+    const backButton = root.querySelector("#mandala-back");
+    const canvas = root.querySelector("#mandala-canvas");
+    const guide = root.querySelector("#mandala-guide");
+    const modeWrap = root.querySelector("#mandala-mode");
+    const sizeInput = root.querySelector("#mandala-size");
+    const colorInput = root.querySelector("#mandala-color");
+    const clearButton = root.querySelector("#mandala-clear");
+    const saveButton = root.querySelector("#mandala-save");
+    const galleryButton = root.querySelector("#mandala-gallery");
+    const statusEl = root.querySelector("#mandala-status");
+
+    if (!(canvas instanceof HTMLCanvasElement) || !(guide instanceof HTMLCanvasElement)) {
+      return;
+    }
+    const ctx = canvas.getContext("2d");
+    const guideCtx = guide.getContext("2d");
+    if (!ctx || !guideCtx) {
+      return;
+    }
+
+    const slices = 12;
+    const sliceAngle = (Math.PI * 2) / slices;
+    const center = { x: canvas.width / 2, y: canvas.height / 2 };
+    const radius = canvas.width * 0.49;
+    let activeMode = "draw";
+    let brushSize = 4;
+    let color = "#10b981";
+    let drawing = false;
+    let lastPoint = null;
+
+    function drawGuide() {
+      guideCtx.clearRect(0, 0, guide.width, guide.height);
+      guideCtx.strokeStyle = "rgba(255,255,255,0.2)";
+      guideCtx.lineWidth = 1.25;
+      guideCtx.beginPath();
+      guideCtx.arc(center.x, center.y, radius, 0, Math.PI * 2);
+      guideCtx.stroke();
+      for (let i = 0; i < slices; i += 1) {
+        const angle = -Math.PI / 2 + i * sliceAngle;
+        const x = center.x + Math.cos(angle) * radius;
+        const y = center.y + Math.sin(angle) * radius;
+        guideCtx.beginPath();
+        guideCtx.moveTo(center.x, center.y);
+        guideCtx.lineTo(x, y);
+        guideCtx.stroke();
+      }
+    }
+
+    function pointFromEvent(event) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      return {
+        x: (event.clientX - rect.left) * scaleX,
+        y: (event.clientY - rect.top) * scaleY
+      };
+    }
+
+    function toCanonical(point) {
+      const dx = point.x - center.x;
+      const dy = point.y - center.y;
+      const rawRadius = Math.hypot(dx, dy);
+      const clampedRadius = Math.min(rawRadius, radius);
+      let angle = Math.atan2(dy, dx);
+      if (angle < 0) {
+        angle += Math.PI * 2;
+      }
+      const canonicalAngle = angle % sliceAngle;
+      return {
+        x: center.x + Math.cos(canonicalAngle) * clampedRadius,
+        y: center.y + Math.sin(canonicalAngle) * clampedRadius
+      };
+    }
+
+    function rotateAroundCenter(point, angle) {
+      const dx = point.x - center.x;
+      const dy = point.y - center.y;
+      const cos = Math.cos(angle);
+      const sin = Math.sin(angle);
+      return {
+        x: center.x + dx * cos - dy * sin,
+        y: center.y + dx * sin + dy * cos
+      };
+    }
+
+    function drawMirroredLine(start, end) {
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = color;
+      ctx.lineWidth = brushSize;
+      for (let i = 0; i < slices; i += 1) {
+        const angle = i * sliceAngle;
+        const from = rotateAroundCenter(start, angle);
+        const to = rotateAroundCenter(end, angle);
+        ctx.beginPath();
+        ctx.moveTo(from.x, from.y);
+        ctx.lineTo(to.x, to.y);
+        ctx.stroke();
+      }
+    }
+
+    function toRgba(hexColor) {
+      const value = hexColor.replace("#", "");
+      const normalized = value.length === 3
+        ? value
+            .split("")
+            .map((char) => `${char}${char}`)
+            .join("")
+        : value;
+      return {
+        r: Number.parseInt(normalized.slice(0, 2), 16),
+        g: Number.parseInt(normalized.slice(2, 4), 16),
+        b: Number.parseInt(normalized.slice(4, 6), 16),
+        a: 255
+      };
+    }
+
+    function colorsMatch(data, offset, rgba) {
+      return (
+        data[offset] === rgba.r &&
+        data[offset + 1] === rgba.g &&
+        data[offset + 2] === rgba.b &&
+        data[offset + 3] === rgba.a
+      );
+    }
+
+    function getSliceIndex(point) {
+      let angle = Math.atan2(point.y - center.y, point.x - center.x);
+      if (angle < 0) {
+        angle += Math.PI * 2;
+      }
+      const index = Math.floor(angle / sliceAngle);
+      return Math.max(0, Math.min(slices - 1, index));
+    }
+
+    function floodFill(x, y) {
+      const px = Math.floor(x);
+      const py = Math.floor(y);
+      if (px < 0 || px >= canvas.width || py < 0 || py >= canvas.height) {
+        return;
+      }
+      const startPoint = { x: px + 0.5, y: py + 0.5 };
+      if (!isInsideCircle(startPoint)) {
+        return;
+      }
+      const targetSlice = getSliceIndex(startPoint);
+      const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const data = image.data;
+      const start = (py * canvas.width + px) * 4;
+      const target = {
+        r: data[start],
+        g: data[start + 1],
+        b: data[start + 2],
+        a: data[start + 3]
+      };
+      const fill = toRgba(color);
+      if (
+        target.r === fill.r &&
+        target.g === fill.g &&
+        target.b === fill.b &&
+        target.a === fill.a
+      ) {
+        return;
+      }
+
+      const stack = [[px, py]];
+      while (stack.length > 0) {
+        const next = stack.pop();
+        if (!next) {
+          continue;
+        }
+        const currentX = next[0];
+        const currentY = next[1];
+        if (currentX < 0 || currentX >= canvas.width || currentY < 0 || currentY >= canvas.height) {
+          continue;
+        }
+        const point = { x: currentX + 0.5, y: currentY + 0.5 };
+        if (!isInsideCircle(point) || getSliceIndex(point) !== targetSlice) {
+          continue;
+        }
+        const offset = (currentY * canvas.width + currentX) * 4;
+        if (!colorsMatch(data, offset, target)) {
+          continue;
+        }
+        data[offset] = fill.r;
+        data[offset + 1] = fill.g;
+        data[offset + 2] = fill.b;
+        data[offset + 3] = fill.a;
+        stack.push([currentX + 1, currentY], [currentX - 1, currentY], [currentX, currentY + 1], [currentX, currentY - 1]);
+      }
+      ctx.putImageData(image, 0, 0);
+    }
+
+    function isInsideCircle(point) {
+      return Math.hypot(point.x - center.x, point.y - center.y) <= radius;
+    }
+
+    const onModeClick = (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) {
+        return;
+      }
+      const button = target.closest("button");
+      if (!button) {
+        return;
+      }
+      const mode = button.getAttribute("data-mode");
+      if (mode !== "draw" && mode !== "color") {
+        return;
+      }
+      activeMode = mode;
+      modeWrap?.querySelectorAll(".mini-btn").forEach((item) => {
+        item.classList.toggle("active", item.getAttribute("data-mode") === activeMode);
+      });
+      if (statusEl) {
+        statusEl.textContent =
+          activeMode === "draw"
+            ? "Draw in one slice. Strokes mirror into 12 slices."
+            : "Color mode is local: flood-fill is only where you tap.";
+      }
+    };
+
+    const onPointerDown = (event) => {
+      event.preventDefault();
+      const point = pointFromEvent(event);
+      if (!isInsideCircle(point)) {
+        return;
+      }
+      if (activeMode === "color") {
+        floodFill(point.x, point.y);
+        return;
+      }
+      drawing = true;
+      canvas.setPointerCapture(event.pointerId);
+      lastPoint = toCanonical(point);
+    };
+
+    const onPointerMove = (event) => {
+      if (!drawing || activeMode !== "draw") {
+        return;
+      }
+      event.preventDefault();
+      const point = pointFromEvent(event);
+      const nextPoint = toCanonical(point);
+      if (lastPoint) {
+        drawMirroredLine(lastPoint, nextPoint);
+      }
+      lastPoint = nextPoint;
+    };
+
+    const stopDrawing = (event) => {
+      if (!drawing) {
+        return;
+      }
+      drawing = false;
+      lastPoint = null;
+      if (event && canvas.hasPointerCapture(event.pointerId)) {
+        canvas.releasePointerCapture(event.pointerId);
+      }
+    };
+
+    const onClear = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (statusEl) {
+        statusEl.textContent = "Canvas cleared.";
+      }
+    };
+
+    const onSave = () => {
+      const temp = document.createElement("canvas");
+      temp.width = canvas.width;
+      temp.height = canvas.height;
+      const tempCtx = temp.getContext("2d");
+      if (!tempCtx) {
+        return;
+      }
+      tempCtx.drawImage(canvas, 0, 0);
+      tempCtx.drawImage(guide, 0, 0);
+      addGalleryEntry({
+        id: createId(),
+        activityType: "mandala",
+        timestamp: new Date().toISOString(),
+        imageDataUrl: temp.toDataURL("image/png"),
+        feelingNote: "",
+        moodRating: null
+      });
+      if (statusEl) {
+        statusEl.textContent = "Saved to My Gallery.";
+      }
+    };
+
+    const onSizeChange = (event) => {
+      const target = event.target;
+      if (target instanceof HTMLInputElement) {
+        brushSize = Number(target.value) || 4;
+      }
+    };
+
+    const onColorChange = (event) => {
+      const target = event.target;
+      if (target instanceof HTMLInputElement) {
+        color = target.value || "#10b981";
+      }
+    };
+
+    ctx.fillStyle = "#070709";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    drawGuide();
+
+    backButton?.addEventListener("click", () => setScene(SCENES.CREATIVE_HUB));
+    modeWrap?.addEventListener("click", onModeClick);
+    sizeInput?.addEventListener("input", onSizeChange);
+    colorInput?.addEventListener("input", onColorChange);
+    clearButton?.addEventListener("click", onClear);
+    saveButton?.addEventListener("click", onSave);
+    galleryButton?.addEventListener("click", () => setScene(SCENES.GALLERY));
+    canvas.addEventListener("pointerdown", onPointerDown);
+    canvas.addEventListener("pointermove", onPointerMove);
+    canvas.addEventListener("pointerup", stopDrawing);
+    canvas.addEventListener("pointercancel", stopDrawing);
+
+    registerCleanup(() => {
+      modeWrap?.removeEventListener("click", onModeClick);
+      sizeInput?.removeEventListener("input", onSizeChange);
+      colorInput?.removeEventListener("input", onColorChange);
+      clearButton?.removeEventListener("click", onClear);
+      saveButton?.removeEventListener("click", onSave);
+      canvas.removeEventListener("pointerdown", onPointerDown);
+      canvas.removeEventListener("pointermove", onPointerMove);
+      canvas.removeEventListener("pointerup", stopDrawing);
+      canvas.removeEventListener("pointercancel", stopDrawing);
+    });
+  }
+
+  function renderSimpleDrawScene() {
+    root.innerHTML = `
+      <section class="screen">
+        <div class="compact-inner">
+          <div class="header-row">
+            <button class="chip-button" id="simple-back" aria-label="Back to creative hub"><</button>
+            <h1 class="title">Simple Drawing Tools</h1>
+            <div style="width:40px"></div>
+          </div>
+
+          <div class="canvas-shell">
+            <div class="canvas-stack">
+              <canvas id="simple-canvas" class="draw-canvas" width="720" height="720"></canvas>
+            </div>
+            <div class="drawing-controls">
+              <div class="toggle-row" id="simple-tool">
+                <button class="mini-btn active" data-tool="pen">Pen</button>
+                <button class="mini-btn" data-tool="eraser">Eraser</button>
+              </div>
+              <div class="control-grid">
+                <div class="control-item">
+                  <label for="simple-size">Brush Size</label>
+                  <input id="simple-size" class="size-input" type="range" min="1" max="40" value="5">
+                </div>
+                <div class="control-item">
+                  <label for="simple-color">Color</label>
+                  <input id="simple-color" class="color-input" type="color" value="#38bdf8">
+                </div>
+              </div>
+              <div class="button-row three">
+                <button class="mini-btn" id="simple-clear">Clear</button>
+                <button class="mini-btn" id="simple-save">Save</button>
+                <button class="mini-btn gallery-btn" id="simple-gallery">My Gallery</button>
+              </div>
+            </div>
+          </div>
+
+          <section class="prompts-panel">
+            <h3>Learning Prompts</h3>
+            <div class="prompt-tags">
+              <span class="prompt-tag">Animals: owl, turtle, fox, whale</span>
+              <span class="prompt-tag">Emotions: calm, excited, worried, proud</span>
+              <span class="prompt-tag">People: friend, coach, helper, self-portrait</span>
+            </div>
+            <p class="trace-list">Trace-style references (optional): start with simple circles/ovals, then outline body shape, then add details like eyes, hands, and patterns.</p>
+          </section>
+          <p class="center-copy" id="simple-status">Use pen or eraser, then save your artwork to My Gallery.</p>
+        </div>
+      </section>
+    `;
+
+    const backButton = root.querySelector("#simple-back");
+    const canvas = root.querySelector("#simple-canvas");
+    const toolWrap = root.querySelector("#simple-tool");
+    const sizeInput = root.querySelector("#simple-size");
+    const colorInput = root.querySelector("#simple-color");
+    const clearButton = root.querySelector("#simple-clear");
+    const saveButton = root.querySelector("#simple-save");
+    const galleryButton = root.querySelector("#simple-gallery");
+    const statusEl = root.querySelector("#simple-status");
+
+    if (!(canvas instanceof HTMLCanvasElement)) {
+      return;
+    }
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      return;
+    }
+
+    let drawing = false;
+    let lastPoint = null;
+    let brushSize = 5;
+    let color = "#38bdf8";
+    let tool = "pen";
+
+    function pointFromEvent(event) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      return {
+        x: (event.clientX - rect.left) * scaleX,
+        y: (event.clientY - rect.top) * scaleY
+      };
+    }
+
+    function drawLine(from, to) {
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = brushSize;
+      if (tool === "eraser") {
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.strokeStyle = "rgba(0,0,0,1)";
+      } else {
+        ctx.globalCompositeOperation = "source-over";
+        ctx.strokeStyle = color;
+      }
+      ctx.beginPath();
+      ctx.moveTo(from.x, from.y);
+      ctx.lineTo(to.x, to.y);
+      ctx.stroke();
+    }
+
+    const onToolClick = (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) {
+        return;
+      }
+      const button = target.closest("button");
+      if (!button) {
+        return;
+      }
+      const nextTool = button.getAttribute("data-tool");
+      if (nextTool !== "pen" && nextTool !== "eraser") {
+        return;
+      }
+      tool = nextTool;
+      toolWrap?.querySelectorAll(".mini-btn").forEach((item) => {
+        item.classList.toggle("active", item.getAttribute("data-tool") === tool);
+      });
+    };
+
+    const onPointerDown = (event) => {
+      event.preventDefault();
+      drawing = true;
+      canvas.setPointerCapture(event.pointerId);
+      lastPoint = pointFromEvent(event);
+    };
+
+    const onPointerMove = (event) => {
+      if (!drawing || !lastPoint) {
+        return;
+      }
+      event.preventDefault();
+      const nextPoint = pointFromEvent(event);
+      drawLine(lastPoint, nextPoint);
+      lastPoint = nextPoint;
+    };
+
+    const stopDrawing = (event) => {
+      if (!drawing) {
+        return;
+      }
+      drawing = false;
+      lastPoint = null;
+      if (event && canvas.hasPointerCapture(event.pointerId)) {
+        canvas.releasePointerCapture(event.pointerId);
+      }
+    };
+
+    const onClear = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (statusEl) {
+        statusEl.textContent = "Canvas cleared.";
+      }
+    };
+
+    const onSave = () => {
+      addGalleryEntry({
+        id: createId(),
+        activityType: "simple-drawing",
+        timestamp: new Date().toISOString(),
+        imageDataUrl: canvas.toDataURL("image/png"),
+        feelingNote: "",
+        moodRating: null
+      });
+      if (statusEl) {
+        statusEl.textContent = "Saved to My Gallery.";
+      }
+    };
+
+    const onSizeChange = (event) => {
+      const target = event.target;
+      if (target instanceof HTMLInputElement) {
+        brushSize = Number(target.value) || 5;
+      }
+    };
+
+    const onColorChange = (event) => {
+      const target = event.target;
+      if (target instanceof HTMLInputElement) {
+        color = target.value || "#38bdf8";
+      }
+    };
+
+    backButton?.addEventListener("click", () => setScene(SCENES.CREATIVE_HUB));
+    toolWrap?.addEventListener("click", onToolClick);
+    sizeInput?.addEventListener("input", onSizeChange);
+    colorInput?.addEventListener("input", onColorChange);
+    clearButton?.addEventListener("click", onClear);
+    saveButton?.addEventListener("click", onSave);
+    galleryButton?.addEventListener("click", () => setScene(SCENES.GALLERY));
+    canvas.addEventListener("pointerdown", onPointerDown);
+    canvas.addEventListener("pointermove", onPointerMove);
+    canvas.addEventListener("pointerup", stopDrawing);
+    canvas.addEventListener("pointercancel", stopDrawing);
+
+    registerCleanup(() => {
+      toolWrap?.removeEventListener("click", onToolClick);
+      sizeInput?.removeEventListener("input", onSizeChange);
+      colorInput?.removeEventListener("input", onColorChange);
+      clearButton?.removeEventListener("click", onClear);
+      saveButton?.removeEventListener("click", onSave);
+      canvas.removeEventListener("pointerdown", onPointerDown);
+      canvas.removeEventListener("pointermove", onPointerMove);
+      canvas.removeEventListener("pointerup", stopDrawing);
+      canvas.removeEventListener("pointercancel", stopDrawing);
+    });
+  }
+
+  function renderGalleryScene() {
+    root.innerHTML = `
+      <section class="screen">
+        <div class="screen-inner" style="max-width:860px">
+          <div class="header-row">
+            <button class="chip-button" id="gallery-back" aria-label="Back to creative hub"><</button>
+            <h1 class="title">My Gallery</h1>
+            <div style="width:40px"></div>
+          </div>
+          <div class="gallery-filter-row" id="gallery-filters"></div>
+          <div id="gallery-content"></div>
+        </div>
+      </section>
+    `;
+
+    const backButton = root.querySelector("#gallery-back");
+    const filtersEl = root.querySelector("#gallery-filters");
+    const content = root.querySelector("#gallery-content");
+    let selectedId = null;
+    let draftNote = "";
+    let draftMood = null;
+    let moodFilter = "all";
+    const moodEmojiByRating = {
+      1: "😟",
+      2: "😐",
+      3: "🙂",
+      4: "😊",
+      5: "🤩"
+    };
+
+    function activityLabel(type) {
+      if (type === "mandala") {
+        return "Mandala Creation";
+      }
+      if (type === "music-creation") {
+        return "Music Creation";
+      }
+      return "Simple Drawing Tools";
+    }
+
+    function renderFilters() {
+      if (!filtersEl) {
+        return;
+      }
+      filtersEl.innerHTML = `
+        <button class="gallery-filter-btn ${moodFilter === "all" ? "active" : ""}" data-filter="all">All</button>
+        ${[1, 2, 3, 4, 5]
+          .map(
+            (value) =>
+              `<button class="gallery-filter-btn ${moodFilter === value ? "active" : ""}" data-filter="${value}" aria-label="Filter mood ${value}">${moodEmojiByRating[value]}</button>`
+          )
+          .join("")}
+      `;
+    }
+
+    function renderList() {
+      if (!content) {
+        return;
+      }
+      const filteredEntries = appState.galleryEntries.filter((entry) => {
+        if (moodFilter === "all") {
+          return true;
+        }
+        return entry.moodRating === moodFilter;
+      });
+
+      if (filteredEntries.length === 0) {
+        content.innerHTML = `<div class="empty-state">No artworks for this mood filter yet.</div>`;
+        return;
+      }
+      content.innerHTML = `
+        <div class="gallery-grid">
+          ${filteredEntries
+            .map(
+              (entry) => `
+                <button class="gallery-card" data-id="${escapeHtml(entry.id)}">
+                  <img class="gallery-preview" src="${escapeHtml(entry.imageDataUrl)}" alt="${escapeHtml(activityLabel(entry.activityType))} artwork preview">
+                  <div class="gallery-body">
+                    <h3 class="gallery-title">${escapeHtml(activityLabel(entry.activityType))}</h3>
+                    <p class="gallery-meta">${escapeHtml(formatShortDate(entry.timestamp))} | ${moodEmojiByRating[entry.moodRating] || "-"}</p>
+                  </div>
+                </button>
+              `
+            )
+            .join("")}
+        </div>
+      `;
+    }
+
+    function renderDetail(entry) {
+      if (!content) {
+        return;
+      }
+      content.innerHTML = `
+        <div class="detail-grid">
+          <div class="canvas-shell">
+            <img class="gallery-preview" src="${escapeHtml(entry.imageDataUrl)}" alt="${escapeHtml(activityLabel(entry.activityType))} full artwork">
+            <p class="gallery-meta" style="margin:10px 2px 0">${escapeHtml(activityLabel(entry.activityType))} - ${escapeHtml(formatFullDate(entry.timestamp))}</p>
+          </div>
+          <div class="panel">
+            <label class="input-label" for="gallery-feeling">Feeling Note</label>
+            <textarea id="gallery-feeling" class="text-area" placeholder="How did creating this make you feel?">${escapeHtml(draftNote)}</textarea>
+            <label class="input-label">Mood</label>
+            <div class="rating-row" id="gallery-rating">
+              ${[1, 2, 3, 4, 5]
+                .map(
+                  (value) =>
+                    `<button class="rating-btn ${draftMood === value ? "active" : ""}" data-rate="${value}" aria-label="Mood ${value}">${moodEmojiByRating[value]}</button>`
+                )
+                .join("")}
+            </div>
+            <div class="button-row" style="margin-top:10px">
+              <button class="dark-btn" id="gallery-close-detail">Back to Gallery</button>
+              <button class="primary-btn" id="gallery-save-detail">Save Reflection</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCurrent() {
+      if (!selectedId) {
+        renderList();
+        return;
+      }
+      const entry = appState.galleryEntries.find((item) => item.id === selectedId);
+      if (!entry) {
+        selectedId = null;
+        renderList();
+        return;
+      }
+      renderDetail(entry);
+    }
+
+    const onContentClick = (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) {
+        return;
+      }
+      const button = target.closest("button");
+      if (!button) {
+        return;
+      }
+
+      const cardId = button.getAttribute("data-id");
+      if (cardId) {
+        const entry = appState.galleryEntries.find((item) => item.id === cardId);
+        if (!entry) {
+          return;
+        }
+        selectedId = cardId;
+        draftNote = entry.feelingNote || "";
+        draftMood = entry.moodRating || null;
+        renderCurrent();
+        return;
+      }
+
+      const rateAttr = button.getAttribute("data-rate");
+      if (rateAttr) {
+        draftMood = Number(rateAttr);
+        renderCurrent();
+        return;
+      }
+
+      if (button.id === "gallery-close-detail") {
+        selectedId = null;
+        renderCurrent();
+        return;
+      }
+
+      if (button.id === "gallery-save-detail" && selectedId) {
+        updateGalleryEntry(selectedId, {
+          feelingNote: draftNote.trim(),
+          moodRating: draftMood ? Math.max(1, Math.min(5, draftMood)) : null
+        });
+        selectedId = null;
+        draftNote = "";
+        draftMood = null;
+        renderCurrent();
+      }
+    };
+
+    const onContentInput = (event) => {
+      const target = event.target;
+      if (target instanceof HTMLTextAreaElement && target.id === "gallery-feeling") {
+        draftNote = target.value;
+      }
+    };
+
+    const onFilterClick = (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) {
+        return;
+      }
+      const button = target.closest("button");
+      if (!button) {
+        return;
+      }
+      const filterValue = button.getAttribute("data-filter");
+      if (!filterValue) {
+        return;
+      }
+      moodFilter = filterValue === "all" ? "all" : Math.max(1, Math.min(5, Number(filterValue)));
+      renderFilters();
+      if (!selectedId) {
+        renderList();
+      }
+    };
+
+    backButton?.addEventListener("click", () => setScene(SCENES.CREATIVE_HUB));
+    filtersEl?.addEventListener("click", onFilterClick);
+    content?.addEventListener("click", onContentClick);
+    content?.addEventListener("input", onContentInput);
+    renderFilters();
+    renderCurrent();
+
+    registerCleanup(() => {
+      filtersEl?.removeEventListener("click", onFilterClick);
+      content?.removeEventListener("click", onContentClick);
+      content?.removeEventListener("input", onContentInput);
+    });
+  }
+
   function renderWordGeneratorScene() {
     root.innerHTML = `
       <section class="screen">
@@ -4241,6 +6131,7 @@ button {
       }
     };
 
+    appState.galleryEntries = loadGalleryEntriesFromStorage();
     appState.timerValue = await DB.getSetting("timerValue", 30);
     await loadScoreStat("snakeHighScore", "snakeHighScore", "snakeHighScoreDate");
     await loadScoreStat("memoryBest", "memoryBest", "memoryBestDate");
