@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Game Hub - IndexedDB Edition</title>
+  <title>Acto</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -1653,6 +1653,46 @@ button {
   background: #0f0f12;
 }
 
+.music-preview {
+  display: grid;
+  place-items: center;
+  gap: clamp(6px, 1.8vw, 10px);
+  background:
+    radial-gradient(circle at 30% 20%, rgba(56, 189, 248, 0.25), transparent 55%),
+    #0f0f12;
+}
+
+.music-preview-play {
+  width: clamp(44px, 14vw, 64px);
+  height: clamp(44px, 14vw, 64px);
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.6);
+  display: grid;
+  place-items: center;
+  color: #7dd3fc;
+  font-size: clamp(1.1rem, 4.5vw, 1.5rem);
+  line-height: 1;
+  background: rgba(15, 23, 42, 0.82);
+}
+
+.music-preview-label {
+  color: var(--text-2);
+  font-size: clamp(0.72rem, 2.8vw, 0.84rem);
+  font-weight: 700;
+}
+
+.music-preview-btn {
+  border: 1px solid var(--bg-3);
+  border-radius: 12px;
+  width: 100%;
+  padding: 0;
+  cursor: pointer;
+}
+
+.music-preview-btn:hover {
+  border-color: rgba(56, 189, 248, 0.55);
+}
+
 .gallery-body {
   padding: 8px;
 }
@@ -2081,6 +2121,50 @@ button {
     }
     const moodValue = Number(raw.moodRating);
     const moodRating = Number.isFinite(moodValue) && moodValue >= 1 && moodValue <= 5 ? Math.round(moodValue) : null;
+    let musicData = null;
+    if (raw.musicData && typeof raw.musicData === "object") {
+      const bpmValue = Number(raw.musicData.bpm);
+      const stepsValue = Number(raw.musicData.steps);
+      const voicesValue = Array.isArray(raw.musicData.voices) ? raw.musicData.voices : [];
+      const patternValue = Array.isArray(raw.musicData.pattern) ? raw.musicData.pattern : [];
+      const normalizedVoices = voicesValue
+        .map((voice, index) => {
+          if (!voice || typeof voice !== "object") {
+            return null;
+          }
+          const freq = Number(voice.freq);
+          if (!Number.isFinite(freq) || freq <= 0) {
+            return null;
+          }
+          return {
+            key: typeof voice.key === "string" ? voice.key : `voice-${index}`,
+            label: typeof voice.label === "string" ? voice.label : `Voice ${index + 1}`,
+            type: typeof voice.type === "string" ? voice.type : "sine",
+            freq
+          };
+        })
+        .filter(Boolean);
+      const normalizedPattern = patternValue
+        .map((row) => (Array.isArray(row) ? row.map((cell) => Boolean(cell)) : null))
+        .filter(Boolean);
+      if (
+        Number.isFinite(bpmValue) &&
+        bpmValue >= 40 &&
+        bpmValue <= 220 &&
+        Number.isFinite(stepsValue) &&
+        stepsValue >= 1 &&
+        stepsValue <= 32 &&
+        normalizedVoices.length > 0 &&
+        normalizedPattern.length === normalizedVoices.length
+      ) {
+        musicData = {
+          bpm: Math.round(bpmValue),
+          steps: Math.round(stepsValue),
+          voices: normalizedVoices,
+          pattern: normalizedPattern.map((row) => row.slice(0, Math.round(stepsValue)))
+        };
+      }
+    }
     return {
       id: typeof raw.id === "string" ? raw.id : createId(),
       activityType:
@@ -2092,7 +2176,8 @@ button {
       timestamp: typeof raw.timestamp === "string" ? raw.timestamp : new Date().toISOString(),
       imageDataUrl,
       feelingNote: typeof raw.feelingNote === "string" ? raw.feelingNote : "",
-      moodRating
+      moodRating,
+      musicData
     };
   }
 
@@ -2197,6 +2282,21 @@ button {
       console.error("Failed to save stat", statKey, error);
     });
     return true;
+  }
+
+  function resetInMemoryUserData() {
+    appState.galleryEntries = [];
+    appState.timerValue = 30;
+    appState.snakeHighScore = 0;
+    appState.snakeHighScoreDate = null;
+    appState.memoryBest = 0;
+    appState.memoryBestDate = null;
+    appState.memoryTwoBest = 0;
+    appState.memoryTwoBestDate = null;
+    appState.pongBest = 0;
+    appState.pongBestDate = null;
+    appState.oddOneBest = 0;
+    appState.oddOneBestDate = null;
   }
 
   function getRankingRows() {
@@ -2340,6 +2440,16 @@ button {
       return all.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
     }
 
+    async function clearAllData() {
+      const db = await open();
+      const tx = db.transaction(["reflections", "moods", "settings", "stats"], "readwrite");
+      tx.objectStore("reflections").clear();
+      tx.objectStore("moods").clear();
+      tx.objectStore("settings").clear();
+      tx.objectStore("stats").clear();
+      await transactionDone(tx);
+    }
+
     return {
       getSetting,
       setSetting,
@@ -2348,7 +2458,8 @@ button {
       addReflection,
       getReflections,
       addMood,
-      getMoods
+      getMoods,
+      clearAllData
     };
   })();
 
@@ -2385,8 +2496,8 @@ button {
       <section class="screen">
         <div class="hub-layout">
           <header style="text-align:center">
-            <div class="icon-chip">GH</div>
-            <h1 class="title-lg">Game Hub</h1>
+            <div class="icon-chip">AC</div>
+            <h1 class="title-lg">Acto</h1>
             <p class="subtitle">Classic games, quick stress relief, and reflection tools in one place.</p>
             <button class="dark-btn hub-help-btn" id="hub-guide-btn">First-Time Guide</button>
           </header>
@@ -2431,6 +2542,7 @@ button {
 
           <footer class="hub-footer">
             <p style="margin:0">Practice, reset, and reflect. IndexedDB persistence enabled.</p>
+            <p style="margin:8px 0 0">Privacy notice: data is stored locally on this device/browser. Avoid entering personal identifiers.</p>
           </footer>
         </div>
       </section>
@@ -2455,6 +2567,7 @@ button {
       { selector: ".category-grid .category-tile:nth-of-type(2)", title: "Creative / Expressive", copy: "Art and music activities plus gallery are grouped here." },
       { selector: ".category-grid .category-tile:nth-of-type(3)", title: "Destress", copy: "Quick calming tools are grouped in this category." },
       { selector: ".home-profile-card .hub-card", title: "My Profile", copy: "Open your overview dashboard for game stats, gallery activity, and mood tools." },
+      { selector: ".home-profile-card", title: "Device Safety", copy: "Use this app on a personal, passcode/biometric-locked device. Avoid shared unlocked devices." },
       { selector: ".hub-help-btn", title: "Guide Access", copy: "Use this button anytime to reopen the guided walkthrough." }
     ];
 
@@ -3875,12 +3988,37 @@ button {
               <span class="hub-card-arrow">></span>
             </button>
           </div>
+          <div class="panel" style="margin-top:12px">
+            <p class="help-copy" style="margin-top:0">Privacy notice: this app keeps your entries on this browser/device only. Do not enter names or other personal identifiers.</p>
+            <button class="dark-btn full-btn danger" id="profile-clear-data">Clear My Data</button>
+          </div>
         </div>
       </section>
     `;
 
     bindBackNavigation("#profile-back", SCENES.HUB);
     bindSceneGridNavigation("#profile-grid");
+    const clearDataButton = root.querySelector("#profile-clear-data");
+    const onClearData = async () => {
+      const confirmed = window.confirm("Clear all saved gallery items, mood logs, reflections, timer setting, and game stats from this device?");
+      if (!confirmed) {
+        return;
+      }
+      try {
+        localStorage.removeItem(GALLERY_STORAGE_KEY);
+        await DB.clearAllData();
+        resetInMemoryUserData();
+        window.alert("All local data was cleared.");
+        setScene(SCENES.HUB);
+      } catch (error) {
+        console.error("Failed to clear local data", error);
+        window.alert("Unable to clear all local data. Please try again.");
+      }
+    };
+    clearDataButton?.addEventListener("click", onClearData);
+    registerCleanup(() => {
+      clearDataButton?.removeEventListener("click", onClearData);
+    });
   }
 
   function renderCreativeHubScene() {
@@ -4272,7 +4410,18 @@ button {
         timestamp: new Date().toISOString(),
         imageDataUrl,
         feelingNote: `Tempo ${bpm} BPM`,
-        moodRating: null
+        moodRating: null,
+        musicData: {
+          bpm,
+          steps,
+          voices: voices.map((voice) => ({
+            key: voice.key,
+            label: voice.label,
+            type: voice.type,
+            freq: voice.freq
+          })),
+          pattern: pattern.map((row) => row.slice())
+        }
       });
       if (statusEl) {
         statusEl.textContent = "Composition saved to My Gallery.";
@@ -4928,6 +5077,9 @@ button {
     let draftNote = "";
     let draftMood = null;
     let moodFilter = "all";
+    let replayLoopId = null;
+    let replayStep = -1;
+    let replayAudioCtx = null;
     const moodEmojiByRating = {
       1: "😟",
       2: "😐",
@@ -4935,6 +5087,71 @@ button {
       4: "😊",
       5: "🤩"
     };
+
+    function stopReplay() {
+      if (replayLoopId !== null) {
+        clearInterval(replayLoopId);
+        replayLoopId = null;
+      }
+      replayStep = -1;
+    }
+
+    function ensureReplayAudioContext() {
+      if (!replayAudioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) {
+          return null;
+        }
+        replayAudioCtx = new Ctx();
+      }
+      if (replayAudioCtx.state === "suspended") {
+        replayAudioCtx.resume().catch(() => {});
+      }
+      return replayAudioCtx;
+    }
+
+    function replayVoice(voice, durationSec = 0.12) {
+      const ctx = ensureReplayAudioContext();
+      if (!ctx) {
+        return;
+      }
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = voice.type || "sine";
+      osc.frequency.setValueAtTime(Number(voice.freq) || 220, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.24, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + durationSec + 0.01);
+    }
+
+    function startReplay(entry) {
+      const music = entry.musicData;
+      if (!music || !Array.isArray(music.voices) || !Array.isArray(music.pattern)) {
+        window.alert("Replay is unavailable for this older music entry.");
+        return;
+      }
+      const stepsCount = Math.max(1, Number(music.steps) || 8);
+      const bpm = Math.max(40, Math.min(220, Number(music.bpm) || 100));
+      const intervalMs = Math.max(80, Math.round((60 / bpm) * 1000 * 0.5));
+      stopReplay();
+      replayStep = -1;
+      const tick = () => {
+        replayStep = (replayStep + 1) % stepsCount;
+        music.voices.forEach((voice, rowIndex) => {
+          const row = music.pattern[rowIndex];
+          if (Array.isArray(row) && row[replayStep]) {
+            replayVoice(voice);
+          }
+        });
+      };
+      tick();
+      replayLoopId = window.setInterval(tick, intervalMs);
+    }
 
     function activityLabel(type) {
       if (type === "mandala") {
@@ -4962,6 +5179,7 @@ button {
     }
 
     function renderList() {
+      stopReplay();
       if (!content) {
         return;
       }
@@ -4982,7 +5200,9 @@ button {
             .map(
               (entry) => `
                 <button class="gallery-card" data-id="${escapeHtml(entry.id)}">
-                  <img class="gallery-preview" src="${escapeHtml(entry.imageDataUrl)}" alt="${escapeHtml(activityLabel(entry.activityType))} artwork preview">
+                  ${entry.activityType === "music-creation"
+                    ? `<div class="gallery-preview music-preview"><span class="music-preview-play">▶</span><span class="music-preview-label">Play</span></div>`
+                    : `<img class="gallery-preview" src="${escapeHtml(entry.imageDataUrl)}" alt="${escapeHtml(activityLabel(entry.activityType))} artwork preview">`}
                   <div class="gallery-body">
                     <h3 class="gallery-title">${escapeHtml(activityLabel(entry.activityType))}</h3>
                     <p class="gallery-meta">${escapeHtml(formatShortDate(entry.timestamp))} | ${moodEmojiByRating[entry.moodRating] || "-"}</p>
@@ -4999,11 +5219,15 @@ button {
       if (!content) {
         return;
       }
+      const canReplayMusic = entry.activityType === "music-creation" && entry.musicData;
       content.innerHTML = `
         <div class="detail-grid">
           <div class="canvas-shell">
-            <img class="gallery-preview" src="${escapeHtml(entry.imageDataUrl)}" alt="${escapeHtml(activityLabel(entry.activityType))} full artwork">
+            ${canReplayMusic
+              ? `<button class="gallery-preview music-preview music-preview-btn" id="gallery-music-play" aria-label="${replayLoopId === null ? "Play saved composition" : "Stop saved composition"}"><span class="music-preview-play">${replayLoopId === null ? "▶" : "■"}</span><span class="music-preview-label">${replayLoopId === null ? "Play" : "Stop"}</span></button>`
+              : `<img class="gallery-preview" src="${escapeHtml(entry.imageDataUrl)}" alt="${escapeHtml(activityLabel(entry.activityType))} full artwork">`}
             <p class="gallery-meta" style="margin:10px 2px 0">${escapeHtml(activityLabel(entry.activityType))} - ${escapeHtml(formatFullDate(entry.timestamp))}</p>
+            ${canReplayMusic ? `<p class="gallery-meta" style="margin:6px 2px 0">Replay BPM: ${escapeHtml(String(entry.musicData.bpm || 100))}</p>` : ""}
           </div>
           <div class="panel">
             <label class="input-label" for="gallery-feeling">Feeling Note</label>
@@ -5071,7 +5295,22 @@ button {
       }
 
       if (button.id === "gallery-close-detail") {
+        stopReplay();
         selectedId = null;
+        renderCurrent();
+        return;
+      }
+
+      if (button.id === "gallery-music-play" && selectedId) {
+        const entry = appState.galleryEntries.find((item) => item.id === selectedId);
+        if (!entry) {
+          return;
+        }
+        if (replayLoopId === null) {
+          startReplay(entry);
+        } else {
+          stopReplay();
+        }
         renderCurrent();
         return;
       }
@@ -5081,6 +5320,7 @@ button {
           feelingNote: draftNote.trim(),
           moodRating: draftMood ? Math.max(1, Math.min(5, draftMood)) : null
         });
+        stopReplay();
         selectedId = null;
         draftNote = "";
         draftMood = null;
@@ -5123,6 +5363,7 @@ button {
     renderCurrent();
 
     registerCleanup(() => {
+      stopReplay();
       filtersEl?.removeEventListener("click", onFilterClick);
       content?.removeEventListener("click", onContentClick);
       content?.removeEventListener("input", onContentInput);
